@@ -1090,6 +1090,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
       <div style="font-size:12.5px; color:var(--text-dim); margin-bottom:10px;" id="settingsStorageStatus"></div>
       <div class="btn-row">
         <button class="btn small" id="settingsOpenStorageBtn" style="flex:1;">⚙ Open full storage &amp; backup settings</button>
+      </div>
+      <div class="btn-row" style="margin-top:8px; display:none;" id="settingsGsSyncBtnRow">
+        <button class="btn small ghost" id="settingsGsPushBtn" style="flex:1;">⬆ Push to Google Sheets</button>
         <button class="btn small ghost" id="settingsGsPullBtn" style="flex:1;">⬇ Pull latest from Google Sheets</button>
       </div>
     </div>
@@ -2011,6 +2014,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
       Works only on Chrome or Edge, and only when the page is served over http(s) — not by opening the file directly (file://).
     </div>
     <button class="btn solid block" id="linkExcelBtn" style="margin-top:10px;">🔗 Link a local Excel file</button>
+    <button class="btn block" id="reconnectExcelBtn" style="margin-top:8px; display:none; border-color:var(--expense-soft); color:var(--expense-soft);">⚠ Reconnect to the linked Excel file</button>
     <div id="linkedFileInfo" style="display:none; margin-top:8px; font-size:12px; color:var(--income-soft);"></div>
 
     <div class="note-box" style="margin-top:16px;">
@@ -2019,7 +2023,10 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
     <div class="field" style="margin-top:10px;"><label>Google OAuth Client ID</label><input type="text" id="gsClientId" placeholder="xxxxx.apps.googleusercontent.com"></div>
     <div class="field"><label>Spreadsheet ID</label><input type="text" id="gsSpreadsheetId" placeholder="From the sheet's URL"></div>
     <button class="btn solid block" id="gsConnectBtn">🔗 Connect account &amp; sync</button>
-    <button class="btn block" id="gsPullBtn" style="margin-top:8px; display:none;">⬇ Pull latest version now</button>
+    <div class="btn-row" style="margin-top:8px; display:none;" id="gsSyncBtnRow">
+      <button class="btn" id="gsPushBtn" style="flex:1;">⬆ Push now</button>
+      <button class="btn" id="gsPullBtn" style="flex:1;">⬇ Pull latest version now</button>
+    </div>
     <div id="gsStatus" style="display:none; margin-top:8px; font-size:12px; color:var(--income-soft);"></div>
 
     <div class="note-box" style="margin-top:16px;"><b>Fallback — manual download/import (works anywhere):</b></div>
@@ -3832,10 +3839,13 @@ document.getElementById('addAccountBtn').addEventListener('click', ()=>openEditA
 document.getElementById('settingsThemeBtn').addEventListener('click', ()=>document.getElementById('themeToggleBtn').click());
 document.getElementById('settingsOpenStorageBtn').addEventListener('click', ()=>{ renderRatesList('ratesList'); openModal('storageModal'); });
 document.getElementById('settingsGsPullBtn').addEventListener('click', ()=>gsPull(false));
+document.getElementById('settingsGsPushBtn').addEventListener('click', ()=>gsPush(true));
 function renderSettingsExtras(){
   const el = document.getElementById('settingsStorageStatus');
   const pill = document.getElementById('storagePill');
   el.textContent = pill && pill.classList.contains('linked') ? '✔ Connected to Google Sheets — syncing automatically' : 'Saved locally on this device only — connect Google Sheets or link an Excel file for cross-device sync.';
+  const btnRow = document.getElementById('settingsGsSyncBtnRow');
+  if(btnRow) btnRow.style.display = gsAccessToken ? 'flex' : 'none';
   renderRatesList('settingsRatesList');
 }
 
@@ -5903,7 +5913,7 @@ function workbookFromState(){
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kfSponsors), 'KafalatSponsors');
   const kfRows = kfPayments.map(p=>({id:p.id, label:p.label, date:p.date, caseValue:p.caseValue, currency:p.currency, note:p.note||'', splitsJson:JSON.stringify(p.splits||[])}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kfRows), 'KafalatPayments');
-  const dpRows = debtPlans.map(p=>({id:p.id, name:p.name, type:p.type||'', currency:p.currency||'AED', purchaseDate:p.purchaseDate||'', note:p.note||'', scheduleJson:JSON.stringify(p.schedule||[])}));
+  const dpRows = debtPlans.map(p=>({id:p.id, name:p.name, type:p.type||'', currency:p.currency||'AED', purchaseDate:p.purchaseDate||'', installmentAmount:p.installmentAmount!=null?p.installmentAmount:'', note:p.note||'', scheduleJson:JSON.stringify(p.schedule||[])}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dpRows), 'DebtPlans');
   const masariPlanRows = [
     {key:'startDate', value:masariPlan.startDate}, {key:'ayahsPerDay', value:masariPlan.ayahsPerDay},
@@ -5956,7 +5966,8 @@ function stateFromWorkbook(wb){
     splits: (()=>{ try{ return JSON.parse(r.splitsJson||'[]'); }catch(e){ return []; } })()
   })) : [];
   debtPlans = wb.Sheets['DebtPlans'] ? XLSX.utils.sheet_to_json(wb.Sheets['DebtPlans']).map(r=>({
-    id:r.id, name:r.name, type:r.type||'', currency:r.currency||'AED', purchaseDate:r.purchaseDate||'', note:r.note||'',
+    id:r.id, name:r.name, type:r.type||'', currency:r.currency||'AED', purchaseDate:r.purchaseDate||'',
+    installmentAmount: (r.installmentAmount!==undefined && r.installmentAmount!=='') ? (parseFloat(r.installmentAmount)||null) : null, note:r.note||'',
     schedule: (()=>{ try{ return JSON.parse(r.scheduleJson||'[]').map(x=>({date:x.date, amount:parseFloat(x.amount)||0, paid:!!x.paid})); }catch(e){ return []; } })()
   })) : [];
   if(wb.Sheets['MasariPlan']){
@@ -5979,13 +5990,24 @@ function stateFromWorkbook(wb){
     id:r.id, name:r.name, target:parseFloat(r.target)||0, targetDate:r.targetDate||'', currentAmount:parseFloat(r.currentAmount)||0, note:r.note||'', date:r.date||todayKey()
   })) : [];
 }
-async function writeToLinkedFile(){
-  try{
-    const wb = workbookFromState();
-    const out = XLSX.write(wb, {type:'array', bookType:'xlsx'});
-    const writable = await fileHandle.createWritable();
-    await writable.write(out); await writable.close();
-  }catch(err){ console.error(err); showToast('Could not save to the linked Excel file — kept locally only'); }
+/* every write to the linked file goes through this single chain, one at a time — never two
+   overlapping writable streams on the same file handle. Without this, firing several persist()
+   calls back-to-back (e.g. "Confirm all" on recurring payments, or a bulk import) opens several
+   writable streams on the same handle at once; the browser does not guarantee they finish in the
+   order they started, so an EARLIER (now-stale) write can finish LAST and silently overwrite a
+   later, more complete one — with no error at all, since each individual write still "succeeds".
+   That's exactly what used to cause "some of my work didn't make it into the Excel file". */
+let linkedFileWriteChain = Promise.resolve();
+function writeToLinkedFile(){
+  linkedFileWriteChain = linkedFileWriteChain.then(async ()=>{
+    try{
+      const wb = workbookFromState();
+      const out = XLSX.write(wb, {type:'array', bookType:'xlsx'});
+      const writable = await fileHandle.createWritable();
+      await writable.write(out); await writable.close();
+    }catch(err){ console.error(err); showToast('Could not save to the linked Excel file — kept locally only'); }
+  });
+  return linkedFileWriteChain;
 }
 async function linkExcelFlow(){
   if(!FS_SUPPORTED){ showToast('This feature needs Chrome/Edge via localhost/https'); return; }
@@ -6002,6 +6024,7 @@ async function linkExcelFlow(){
     closeModal('storageModal'); renderAll(); showToast('Linked to the Excel file successfully');
   }catch(err){}
 }
+let pendingReconnectHandle = null;
 async function tryReconnect(){
   if(!FS_SUPPORTED) return;
   try{
@@ -6013,9 +6036,33 @@ async function tryReconnect(){
       const file = await handle.getFile();
       if(file.size>0){ const buf=await file.arrayBuffer(); const wb=XLSX.read(buf,{type:'array'}); if(wb.SheetNames.length) stateFromWorkbook(wb); }
       updateStorageUI(true, handle.name); renderAll();
+    } else {
+      /* browsers do NOT keep file-system write permission across a reload without the person
+         re-approving it — if this goes unreported, the app silently falls back to local-only
+         storage and every change from here on never reaches that Excel file, with nothing on
+         screen saying so. This makes that loud instead of silent, and offers a one-click fix
+         (re-requesting permission needs a user gesture, so it can't just happen automatically). */
+      fileHandle = null;
+      pendingReconnectHandle = handle;
+      document.getElementById('reconnectExcelBtn').style.display='block';
+      updateStorageUI(false);
+      showToast('Excel file link needs to be reconnected — open Storage settings');
     }
-  }catch(e){}
+  }catch(e){ console.error(e); fileHandle = null; updateStorageUI(false); showToast('Could not reconnect to the linked Excel file'); }
 }
+document.getElementById('reconnectExcelBtn').addEventListener('click', async ()=>{
+  if(!pendingReconnectHandle){ showToast('Nothing to reconnect to — link the file again below'); return; }
+  try{
+    const perm = await pendingReconnectHandle.requestPermission({mode:'readwrite'});
+    if(perm!=='granted'){ showToast('Permission was not granted'); return; }
+    fileHandle = pendingReconnectHandle;
+    const file = await fileHandle.getFile();
+    if(file.size>0){ const buf=await file.arrayBuffer(); const wb=XLSX.read(buf,{type:'array'}); if(wb.SheetNames.length) stateFromWorkbook(wb); }
+    document.getElementById('reconnectExcelBtn').style.display='none';
+    updateStorageUI(true, fileHandle.name); renderAll();
+    showToast('Reconnected to the Excel file');
+  }catch(err){ console.error(err); showToast('Could not reconnect — use "Link a local Excel file" again'); }
+});
 function updateStorageUI(linked, name){
   const pill=document.getElementById('storagePill');
   pill.classList.toggle('linked', linked); pill.classList.toggle('local', !linked);
@@ -6097,7 +6144,7 @@ const GS_HEADERS = {
   AttendanceSettings: ['key','value'],
   KafalatSponsors: ['id','name'],
   KafalatPayments: ['id','label','date','caseValue','currency','note','splitsJson'],
-  DebtPlans: ['id','name','type','currency','purchaseDate','note','scheduleJson'],
+  DebtPlans: ['id','name','type','currency','purchaseDate','installmentAmount','note','scheduleJson'],
   MasariPlan: ['key','value'],
   MasariProgress: ['date','doneAt'],
   Discounts: ['id','date','source','mode','value','amount','note','txId','fromSplit'],
@@ -6117,7 +6164,7 @@ function gsRowsFromState(){
     AttendanceSettings: [GS_HEADERS.AttendanceSettings, ...Object.entries(attSettings).map(([k,v])=>[k, (k==='ramadanPeriods'||k==='assignedByList') ? JSON.stringify(v) : v])],
     KafalatSponsors: [GS_HEADERS.KafalatSponsors, ...kfSponsors.map(s=>[s.id,s.name])],
     KafalatPayments: [GS_HEADERS.KafalatPayments, ...kfPayments.map(p=>[p.id,p.label,p.date,p.caseValue,p.currency,p.note||'',JSON.stringify(p.splits||[])])],
-    DebtPlans: [GS_HEADERS.DebtPlans, ...debtPlans.map(p=>[p.id,p.name,p.type||'',p.currency||'AED',p.purchaseDate||'',p.note||'',JSON.stringify(p.schedule||[])])],
+    DebtPlans: [GS_HEADERS.DebtPlans, ...debtPlans.map(p=>[p.id,p.name,p.type||'',p.currency||'AED',p.purchaseDate||'',p.installmentAmount!=null?p.installmentAmount:'',p.note||'',JSON.stringify(p.schedule||[])])],
     MasariPlan: [GS_HEADERS.MasariPlan, ...Object.entries({
       startDate: masariPlan.startDate, ayahsPerDay: masariPlan.ayahsPerDay, startSurah: masariPlan.startSurah,
       startAyah: masariPlan.startAyah, endSurah: masariPlan.endSurah,
@@ -6173,18 +6220,31 @@ async function gsEnsureTabsExist(){
     }
   }catch(err){ console.error(err); /* non-fatal — gsPull/gsPush will still try, and local data keeps working */ }
 }
-async function gsPush(){
+/* same reasoning as the linked-Excel-file write chain above: gsPush() does a clear-then-write
+   round trip over the network, and firing several of these back-to-back (persist() is called once
+   per change, with nothing awaiting it) can let an older push's network response land AFTER a
+   newer push's — overwriting the sheet with stale data and no error, since each request on its
+   own succeeds fine. Chaining them means only one push is ever in flight, and whichever one runs
+   always reads the live state at that moment, so the latest data always wins. */
+let gsPushChain = Promise.resolve();
+function gsPush(explicit){
+  gsPushChain = gsPushChain.then(()=>gsPushNow(explicit));
+  return gsPushChain;
+}
+async function gsPushNow(explicit){
   if(!gsAccessToken || !gsSpreadsheetId) return;
   try{
     const rows = gsRowsFromState();
     await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${gsSpreadsheetId}/values:batchClear`, {
       method:'POST', headers:{Authorization:'Bearer '+gsAccessToken, 'Content-Type':'application/json'}, body: JSON.stringify({ ranges: SHEETS_TABS })
     });
-    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${gsSpreadsheetId}/values:batchUpdate`, {
+    const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${gsSpreadsheetId}/values:batchUpdate`, {
       method:'POST', headers:{Authorization:'Bearer '+gsAccessToken, 'Content-Type':'application/json'},
       body: JSON.stringify({ valueInputOption:'RAW', data: SHEETS_TABS.map(t=>({range:t+'!A1', values: rows[t]})) })
     });
+    if(!res.ok) throw new Error('batchUpdate failed: '+res.status);
     gsLastSnapshot = JSON.stringify({accounts, categories, tx, transfers, fxRates, recurring, attDays, attSettings, kfSponsors, kfPayments, debtPlans, masariPlan, masariProgress, discounts, tags, budgets, goals});
+    if(explicit) showToast('Pushed to Google Sheets');
   }catch(err){ console.error(err); showToast('Could not sync with Google Sheets — data kept locally'); }
 }
 async function gsPull(silent){
@@ -6220,7 +6280,8 @@ async function gsPull(silent){
     const newKfSponsors = gsObjectsFromRows(ksVR.values);
     const newKfPayments = gsObjectsFromRows(kpVR.values).map(r=>({ id:r.id, label:r.label, date:r.date, caseValue:parseFloat(r.caseValue)||0, currency:r.currency||'SYP', note:r.note||'',
       splits: (()=>{ try{ return JSON.parse(r.splitsJson||'[]'); }catch(e){ return []; } })() }));
-    const newDebtPlans = gsObjectsFromRows(dpVR.values).map(r=>({ id:r.id, name:r.name, type:r.type||'', currency:r.currency||'AED', purchaseDate:r.purchaseDate||'', note:r.note||'',
+    const newDebtPlans = gsObjectsFromRows(dpVR.values).map(r=>({ id:r.id, name:r.name, type:r.type||'', currency:r.currency||'AED', purchaseDate:r.purchaseDate||'',
+      installmentAmount: (r.installmentAmount!==undefined && r.installmentAmount!=='') ? (parseFloat(r.installmentAmount)||null) : null, note:r.note||'',
       schedule: (()=>{ try{ return JSON.parse(r.scheduleJson||'[]').map(x=>({date:x.date, amount:parseFloat(x.amount)||0, paid:!!x.paid})); }catch(e){ return []; } })() }));
     let newMasariPlan = { startDate: todayKey(), memoDays:[6,0,1,2,3,4], reviewDays:[5], ayahsPerDay:3, startSurah:2, startAyah:1, endSurah:114, pausedIntervals:[] };
     const mpRows = gsObjectsFromRows(mpVR.values);
@@ -6254,8 +6315,8 @@ async function gsPull(silent){
 }
 function startGsPolling(){ clearInterval(gsPollTimer); gsPollTimer = setInterval(()=>{ if(gsAccessToken) gsPull(true); }, 45000); }
 function gsUpdateStatus(connected){
-  const st=document.getElementById('gsStatus'); const pullBtn=document.getElementById('gsPullBtn');
-  st.style.display = connected ? 'block' : 'none'; pullBtn.style.display = connected ? 'block' : 'none';
+  const st=document.getElementById('gsStatus'); const btnRow=document.getElementById('gsSyncBtnRow');
+  st.style.display = connected ? 'block' : 'none'; btnRow.style.display = connected ? 'flex' : 'none';
   if(connected) st.textContent = '✔ Connected and syncing automatically (every 45s + on every change)';
   const pill=document.getElementById('storagePill');
   if(connected){ pill.classList.remove('local'); pill.classList.add('linked'); document.getElementById('storageLabel').textContent='Connected to Google Sheets'; }
@@ -6286,6 +6347,7 @@ document.getElementById('gsConnectBtn').addEventListener('click', ()=>{
   if(gsTokenClient) gsTokenClient.requestAccessToken();
 });
 document.getElementById('gsPullBtn').addEventListener('click', ()=>gsPull(false));
+document.getElementById('gsPushBtn').addEventListener('click', ()=>gsPush(true));
 
 /* ---------------- toast ---------------- */
 let toastTimer;
