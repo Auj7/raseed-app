@@ -714,18 +714,121 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
 .rate-row input:focus{outline:none; border-color:var(--brass-soft);}
 .rate-row .rl{font-size:11px; color:var(--text-dim2); width:90px;}
 
-.att-session-row{
-  display:grid; grid-template-columns:1fr 1fr 1fr 1.6fr 1.2fr auto; gap:8px; align-items:end;
-  margin-bottom:10px; padding:12px; background:var(--surface-2); border:1px solid var(--border-soft); border-radius:12px;
+/* ---------- Dawami: calendar, day editor, period editor ---------- */
+.att-cal-head{display:flex; align-items:center; justify-content:space-between; gap:12px 18px; flex-wrap:wrap; margin-bottom:14px;}
+.att-cal-nav{display:flex; align-items:center; gap:6px;}
+.att-cal-nav > button:not(.btn){
+  width:32px; height:32px; border-radius:9px; border:1px solid var(--border); background:transparent;
+  color:var(--text-dim); cursor:pointer; font-size:16px; line-height:1;
 }
-.att-session-row label{font-size:10.5px; color:var(--text-dim2); margin-bottom:4px; display:block;}
-.att-session-row input, .att-session-row select{
-  width:100%; background:var(--surface-3); border:1px solid var(--border); border-radius:8px;
-  padding:8px 9px; color:var(--text); font-size:12px; font-family:var(--font-ui);
+.att-cal-nav > button:not(.btn):hover{color:var(--gold-soft); border-color:var(--gold-tint2);}
+#attCalLabel{font-weight:600; font-size:15px; min-width:150px; text-align:center;}
+.att-cal-stats{display:flex; gap:8px; flex-wrap:wrap;}
+.att-stat{background:var(--surface-2); border:1px solid var(--border-soft); border-radius:10px; padding:6px 11px; font-size:11px; color:var(--text-dim2); line-height:1.35;}
+.att-stat b{display:block; font-size:13.5px; color:var(--text); font-weight:600; font-variant-numeric:tabular-nums;}
+.att-stat.pos b{color:var(--income-soft);}
+.att-stat.neg b{color:var(--expense-soft);}
+.att-missing{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  background:rgba(196,87,74,.09); border:1px dashed rgba(224,138,125,.5); border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:12.5px; color:var(--text);}
+.att-cal-grid{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px;}
+.att-dow{font-size:11px; color:var(--text-dim2); text-align:center; padding:2px 0 4px; font-weight:600; letter-spacing:.3px;}
+.att-dow.we{color:var(--text-dim2); opacity:.7;}
+.att-cell{
+  position:relative; min-height:94px; border-radius:12px; padding:7px 8px 8px;
+  background:var(--surface-2); border:1px solid var(--border-soft); cursor:pointer;
+  display:flex; flex-direction:column; gap:2px; min-width:0; text-align:left; font-family:var(--font-ui); color:var(--text);
+  transition:border-color .14s var(--ease), background .14s var(--ease), transform .12s var(--ease);
 }
-.att-session-row input:focus, .att-session-row select:focus{outline:none; border-color:var(--brass-soft);}
-.att-session-row .rm{color:var(--expense-soft); cursor:pointer; font-size:14px; padding:7px; border-radius:8px;}
-.att-session-row .rm:hover{background:rgba(196,87,74,.18);}
+.att-cell:hover{border-color:var(--gold-tint2); background:var(--surface-3);}
+.att-cell:active{transform:scale(.98);}
+.att-cell.blank{background:transparent; border:none; cursor:default;}
+.att-cell.we{background:transparent; border-style:dashed;}
+.att-cell.future{opacity:.6;}
+.att-cell.missing{border:1px dashed rgba(224,138,125,.6);}
+.att-cell .att-dn{font-size:12.5px; font-weight:600; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:-2px 0 1px -3px; color:var(--text-dim);}
+.att-cell.today .att-dn{background:var(--gold); color:#fff;}
+.att-cell .att-pill{font-size:10px; font-weight:600; border-radius:6px; padding:1px 6px; align-self:flex-start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
+.att-cell .att-h{font-size:12.5px; font-weight:600; font-variant-numeric:tabular-nums; margin-top:auto;}
+.att-cell .att-sub{font-size:10.5px; font-variant-numeric:tabular-nums; color:var(--text-dim2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.att-cell .att-sub.pos{color:var(--income-soft); font-weight:600;}
+.att-cell .att-sub.neg{color:var(--expense-soft); font-weight:600;}
+.att-cell .att-sub.live{color:var(--gold-soft); font-weight:600;}
+.att-cell.st-holiday{background:rgba(201,162,39,.10); border-color:rgba(201,162,39,.38);}
+.att-cell.st-leave{background:rgba(127,174,156,.11); border-color:rgba(127,174,156,.40);}
+.att-cell.st-sick{background:rgba(196,87,74,.10); border-color:rgba(196,87,74,.38);}
+.att-cell.st-off{background:rgba(152,166,158,.09); border-color:rgba(152,166,158,.32);}
+.att-cell.st-holiday .att-pill{background:rgba(201,162,39,.2); color:var(--brass-soft);}
+.att-cell.st-leave .att-pill{background:rgba(127,174,156,.2); color:var(--teal-soft);}
+.att-cell.st-sick .att-pill{background:rgba(196,87,74,.2); color:var(--expense-soft);}
+.att-cell.st-off .att-pill{background:rgba(152,166,158,.18); color:var(--text-dim);}
+.att-cell.worked{box-shadow:inset 3px 0 0 var(--income);}
+.att-cal-legend{display:flex; gap:6px 16px; flex-wrap:wrap; margin-top:14px; font-size:11px; color:var(--text-dim2);}
+.att-cal-legend span{display:inline-flex; align-items:center; gap:6px;}
+.att-cal-legend i{width:11px; height:11px; border-radius:3px; display:inline-block;}
+.att-cal-legend .lg-work{background:var(--income);}
+.att-cal-legend .lg-holiday{background:rgba(201,162,39,.55);}
+.att-cal-legend .lg-leave{background:rgba(127,174,156,.6);}
+.att-cal-legend .lg-sick{background:rgba(196,87,74,.55);}
+.att-cal-legend .lg-off{background:rgba(152,166,158,.45);}
+.att-cal-legend .lg-missing{border:1px dashed rgba(224,138,125,.8);}
+@media (max-width:700px){
+  .att-cal-grid{gap:3px;}
+  .att-cell{min-height:62px; padding:4px 4px 5px; border-radius:9px;}
+  .att-cell .att-pill, .att-cell .att-sub.note{display:none;} /* the cell's colour already says the kind of day */
+  .att-cell .att-h{font-size:11px;}
+  .att-cell .att-sub{font-size:9px; white-space:normal; line-height:1.15;}
+  .att-cell .att-dn{font-size:11px; width:20px; height:20px;}
+  #attCalLabel{min-width:120px;}
+}
+
+.att-seg{display:flex; flex-wrap:wrap; gap:6px;}
+.att-seg button{
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text-dim);
+  border-radius:20px; padding:8px 13px; font-size:12.5px; font-weight:500; cursor:pointer; font-family:var(--font-ui);
+  transition:background .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease);
+}
+.att-seg button:hover{color:var(--text); background:var(--surface-3);}
+.att-seg button.active{background:var(--gold-tint); border-color:var(--gold-tint2); color:var(--gold-soft); font-weight:600;}
+.att-day-titlebar{display:flex; align-items:center; gap:8px; min-width:0;}
+.att-daynav{width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text-dim); cursor:pointer; font-size:15px; line-height:1; flex-shrink:0;}
+.att-daynav:hover{color:var(--gold-soft); border-color:var(--gold-tint2);}
+.att-mini-hint{font-size:11.5px; color:var(--text-dim2); line-height:1.5;}
+.att-sess{background:var(--surface-2); border:1px solid var(--border-soft); border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+.att-sess-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.att-sess-top .tcell{display:flex; align-items:center; gap:4px;}
+.att-sess input, .att-sess select{
+  background:var(--surface-3); border:1px solid var(--border); border-radius:8px; padding:8px 9px;
+  color:var(--text); font-size:13px; font-family:var(--font-ui);
+}
+.att-sess input[type=time]{width:120px;}
+.att-sess select{width:auto; min-width:104px; flex:0 0 auto;}
+.att-sess input:focus, .att-sess select:focus{outline:none; border-color:var(--brass-soft);}
+.att-sess .arrow{color:var(--text-dim2);}
+.att-sess .now{font-size:10.5px; border:1px solid var(--border); background:transparent; color:var(--gold-soft); border-radius:6px; padding:3px 6px; cursor:pointer;}
+.att-sess .dur{margin-left:auto; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-dim);}
+.att-sess .dur.live{color:var(--gold-soft);}
+.att-sess .rm{color:var(--expense-soft); cursor:pointer; padding:4px 6px; border-radius:7px; font-size:13px;}
+.att-sess .rm:hover{background:rgba(196,87,74,.18);}
+.att-sess .warn{font-size:11px; color:var(--expense-soft); margin-top:6px;}
+.att-sess .info{font-size:11px; color:var(--text-dim2); margin-top:6px;}
+.att-task-row{display:grid; grid-template-columns:1.6fr 1.1fr auto; gap:6px; margin-top:6px;}
+.att-task-row input{width:100%; font-size:12px; padding:7px 9px;}
+.att-sess .addtask{font-size:11.5px; color:var(--gold-soft); cursor:pointer; margin-top:7px; display:inline-block;}
+.att-summary{font-size:12.5px; line-height:1.7; background:var(--surface-2); border:1px solid var(--border-soft); border-radius:10px; padding:11px 14px; color:var(--text-dim);}
+.att-summary b{color:var(--text);}
+.att-summary .pos{color:var(--income-soft); font-weight:600;}
+.att-summary .neg{color:var(--expense-soft); font-weight:600;}
+.att-summary .warn{color:var(--expense-soft);}
+.att-check{display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text); margin-top:8px; cursor:pointer;}
+.att-check input{width:15px; height:15px; accent-color:var(--brass);}
+@media (max-width:700px){
+  .att-task-row{grid-template-columns:1fr; }
+}
+
+.att-daycount{display:grid; grid-template-columns:repeat(auto-fill, minmax(130px,1fr)); gap:8px;}
+.att-log-filter{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;}
+.att-log-filter button{border:1px solid var(--border); background:var(--surface); color:var(--text-dim); border-radius:20px; padding:6px 13px; font-size:12px; cursor:pointer; font-family:var(--font-ui);}
+.att-log-filter button.active{background:var(--gold-tint); border-color:var(--gold-tint2); color:var(--gold-soft); font-weight:600;}
 
 .badge{display:inline-block; padding:2px 9px; border-radius:20px; font-size:10.5px; font-weight:600; letter-spacing:.2px;}
 .badge.normal {background:rgba(95,180,137,.16);  color:var(--income-soft);}
@@ -811,8 +914,6 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
   .hub-card .hc-glyph{width:44px; height:44px; font-size:20px; border-radius:13px;}
   .hub-card .hc-name{font-size:20px;}
   .icon-grid{grid-template-columns:repeat(6,1fr);}
-  .att-session-row{grid-template-columns:1fr 1fr; }
-  .att-session-row .rm{grid-column:1/-1; text-align:right;}
   .donut-box{margin:0 auto;}
 }
 
@@ -1175,100 +1276,119 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
   <!-- ===== ATTENDANCE APP ===== -->
   <div id="attendanceApp" style="display:none;">
     <div class="deck">
-  <div class="tabbar" id="attTabbar">
-      <button class="active" data-att-tab="overview">Overview</button>
-      <button data-att-tab="log">Daily Log</button>
-      <button data-att-tab="leaves">Leaves &amp; Holidays</button>
-      <button data-att-tab="settings">Schedule Settings</button>
-    </div>
+      <div class="tabbar" id="attTabbar">
+        <button class="active" data-att-tab="calendar">Calendar</button>
+        <button data-att-tab="overview">Summary</button>
+        <button data-att-tab="log">Log</button>
+        <button data-att-tab="settings">Settings</button>
+      </div>
 
-    <div class="toolbar">
-      <button class="tbtn income" id="addAttDayBtn">+ Log a work day</button>
-    </div>
+      <div class="toolbar">
+        <button class="tbtn income" id="attClockBtn">⏱ Check in now</button>
+        <button class="tbtn transfer" id="addAttDayBtn">✎ Log a day</button>
+        <button class="tbtn transfer" id="addAttPeriodBtn">📅 Add a period</button>
+      </div>
 
-    <div class="range-row">
-      <div class="range-chip" data-att-range="day">Day</div>
-      <div class="range-chip" data-att-range="week">Week</div>
-      <div class="range-chip active" data-att-range="month">Month</div>
-      <div class="range-chip" data-att-range="year">Year</div>
-      <div class="range-chip" data-att-range="all">All (since start date)</div>
-      <div class="range-chip" id="attCustomRangeChip">Custom range</div>
-      <span id="attRangeCustomLabel" style="font-size:12px; color:var(--text-dim);"></span>
-      <input type="text" class="search-input" id="attSearchInput" placeholder="🔍 Search tasks, assigned by, notes…">
-    </div>
-    <div class="range-nav" id="attRangeNav">
-      <button id="attRangeNavPrev">‹</button>
-      <div class="rnl" id="attRangeNavLabel"></div>
-      <button id="attRangeNavNext">›</button>
-    </div>
-  </div><!-- /deck -->
+      <div class="range-row" id="attRangeRow">
+        <div class="range-chip" data-att-range="week">Week</div>
+        <div class="range-chip active" data-att-range="month">Month</div>
+        <div class="range-chip" data-att-range="year">Year</div>
+        <div class="range-chip" data-att-range="all">All (since start date)</div>
+        <div class="range-chip" id="attCustomRangeChip">Custom range</div>
+        <span id="attRangeCustomLabel" style="font-size:12px; color:var(--text-dim);"></span>
+        <input type="text" class="search-input" id="attSearchInput" placeholder="🔍 Search tasks, assigned by, notes…">
+      </div>
+      <div class="range-nav" id="attRangeNav">
+        <button id="attRangeNavPrev">‹</button>
+        <div class="rnl" id="attRangeNavLabel"></div>
+        <button id="attRangeNavNext">›</button>
+      </div>
+    </div><!-- /deck -->
 
-    <!-- Attendance Overview -->
-    <section id="att-tab-overview">
-      <div class="dash-grid">
-        <div>
-          <div class="hero-card">
-            <div class="hero-label">Overtime Balance (since start date)</div>
-            <div class="hero-value" id="attOtBalance"><span class="cur">hrs</span>0.0</div>
-            <div class="hero-sub-row">
-              <div class="hero-sub income"><div class="hl">Required</div><div class="hv" id="attReqYtd">0</div></div>
-              <div class="hero-sub expense"><div class="hl">Actual</div><div class="hv" id="attActYtd">0</div></div>
-            </div>
+    <!-- Calendar -->
+    <section id="att-tab-calendar">
+      <div class="panel att-cal-panel">
+        <div class="att-cal-head">
+          <div class="att-cal-nav">
+            <button type="button" id="attCalPrev" title="Previous month">‹</button>
+            <div id="attCalLabel">—</div>
+            <button type="button" id="attCalNext" title="Next month">›</button>
+            <button type="button" class="btn small ghost" id="attCalToday">Today</button>
           </div>
-          <div class="panel">
-            <h3>By Month <span style="text-transform:none; font-weight:500; font-size:11px;">(weekends auto-counted at 0 — no need to log them)</span></h3>
-            <div id="attMonthBars"></div>
-          </div>
+          <div class="att-cal-stats" id="attCalStats"></div>
         </div>
-        <div>
-          <div class="panel">
-            <h3>Time Breakdown <span class="tab-mini" id="attBreakdownTabs" style="text-transform:none;"><button class="active" data-bd="workType">Work Type</button><button data-bd="assignedBy">Assigned By</button></span></h3>
-            <div id="attBreakdown"></div>
-          </div>
-          <div class="panel">
-            <h3>Recent Entries</h3>
-            <div id="attRecent"></div>
-          </div>
+        <div id="attMissingBar"></div>
+        <div class="att-cal-grid" id="attCalGrid"></div>
+        <div class="att-cal-legend">
+          <span><i class="lg-work"></i>Worked</span>
+          <span><i class="lg-holiday"></i>Public holiday</span>
+          <span><i class="lg-leave"></i>Annual leave</span>
+          <span><i class="lg-sick"></i>Sick leave</span>
+          <span><i class="lg-off"></i>Off</span>
+          <span><i class="lg-missing"></i>Not logged yet</span>
         </div>
       </div>
     </section>
 
-    <!-- Attendance Daily Log -->
+    <!-- Summary -->
+    <section id="att-tab-overview" style="display:none;">
+      <div class="dash-grid">
+        <div class="hero-card">
+          <div class="hero-label">Overtime in this period</div>
+          <div class="hero-value" id="attOtBalance"><span class="cur">hrs</span>0</div>
+          <div class="hero-sub-row">
+            <div class="hero-sub"><div class="hl">Worked</div><div class="hv" id="attActYtd">0</div></div>
+            <div class="hero-sub"><div class="hl">Required</div><div class="hv" id="attReqYtd">0</div></div>
+            <div class="hero-sub expense"><div class="hl">Short</div><div class="hv" id="attShortYtd">0</div></div>
+            <div class="hero-sub income"><div class="hl">Net balance</div><div class="hv" id="attNetYtd">0</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Days in this period</h3>
+          <div class="att-daycount" id="attDayCounts"></div>
+        </div>
+        <div class="panel">
+          <h3>Leaves &amp; holidays <span style="font-weight:400; font-size:11px; color:var(--text-dim2);">consecutive days are grouped — weekends in between don't break a group</span></h3>
+          <div id="attLeavesView"></div>
+        </div>
+        <div class="panel">
+          <h3>By month <span style="font-weight:400; font-size:11px; color:var(--text-dim2);">full history — only logged days count</span></h3>
+          <div id="attMonthBars"></div>
+        </div>
+        <div class="panel">
+          <h3>Time breakdown <span class="tab-mini" id="attBreakdownTabs" style="text-transform:none;"><button class="active" data-bd="workType">Work type</button><button data-bd="assignedBy">Assigned by</button></span></h3>
+          <div id="attBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Log -->
     <section id="att-tab-log" style="display:none;">
-      <div class="note-box" style="margin-bottom:14px;">Only days you actually log appear here. Weekends and unlogged weekdays are handled automatically in the totals — you don't need to add them.</div>
+      <div class="att-log-filter" id="attLogFilter">
+        <button class="active" data-lf="all">All</button>
+        <button data-lf="work">Worked days</button>
+        <button data-lf="off">Days off</button>
+        <button data-lf="ot">With overtime</button>
+      </div>
       <div id="attLogView"></div>
     </section>
 
-    <!-- Leaves & Holidays -->
-    <section id="att-tab-leaves" style="display:none;">
-      <div class="panel" style="margin-bottom:12px; padding:14px 20px; display:flex; align-items:center; justify-content:space-between;">
-        <div style="font-size:12.5px; color:var(--text-dim);">Mark holidays, sick leave, annual leave, or other off days here — with an optional note. No check-in/out needed.</div>
-        <button class="btn solid small" id="addAttLeaveBtn">+ Add leave / holiday</button>
-      </div>
-      <div id="attLeavesView"></div>
-    </section>
-
-    <!-- Attendance Settings -->
+    <!-- Settings -->
     <section id="att-tab-settings" style="display:none;">
       <div class="panel">
-        <h3 style="text-transform:none; font-size:16px;">Standard Schedule</h3>
-        <div class="field"><label>Employment start date (used to calculate totals from)</label><input type="date" id="attSetStartDate"></div>
-        <div class="field"><label>Monday–Thursday hours per day</label><input type="number" id="attSetMonThu" step="0.5" value="8"></div>
-        <div class="field"><label>Friday hours</label><input type="number" id="attSetFri" step="0.5" value="3"></div>
-        <div class="field"><label>Ramadan hours per day (Mon–Thu)</label><input type="number" id="attSetRamadan" step="0.5" value="5.5"></div>
-        <button class="btn solid" id="attSaveSettingsBtn">Save settings</button>
-      </div>
-      <div class="panel">
-        <h3 style="text-transform:none; font-size:16px;">Ramadan Periods <span style="text-transform:none; font-weight:500; font-size:11px;">(add one per year — future years never overwrite past ones)</span></h3>
-        <div id="attRamadanList"></div>
-        <div style="display:flex; gap:8px; margin-top:10px; align-items:end;">
-          <div class="field" style="margin:0; flex:1;"><label>Start date</label><input type="date" id="attRamNewStart"></div>
-          <div class="field" style="margin:0; flex:1;"><label>End date</label><input type="date" id="attRamNewEnd"></div>
-          <button class="btn solid small" id="attAddRamadanBtn">+ Add period</button>
+        <h3 style="font-size:15px; color:var(--text);">Defaults</h3>
+        <div class="note-box" style="margin:0 0 14px;">These fill in automatically when you log a day, and they <b>update themselves from your last entry</b> — change the required hours once (e.g. in Ramadan) and the next days follow it. Saturdays and Sundays always default to 0 required hours.</div>
+        <div class="field-grid">
+          <div class="field"><label>Employment start date</label><input type="date" id="attSetStartDate"></div>
+          <div class="field"><label>Required hours (Mon–Thu)</label><input type="number" id="attSetReq" step="0.25" min="0" max="24"></div>
+          <div class="field"><label>Required hours (Friday)</label><input type="number" id="attSetReqFri" step="0.25" min="0" max="24"></div>
+          <div class="field"><label>Usual check-in</label><input type="time" id="attSetCheckIn"></div>
+          <div class="field"><label>Usual work type</label><select id="attSetWorkType"><option>Office</option><option>Online</option><option>Field</option></select></div>
         </div>
+        <button class="btn solid" id="attSaveSettingsBtn">Save defaults</button>
       </div>
       <div class="panel">
-        <h3 style="text-transform:none; font-size:16px;">Assigned By <span style="text-transform:none; font-weight:500; font-size:11px;">(pick from this list when logging tasks, instead of typing every time)</span></h3>
+        <h3 style="font-size:15px; color:var(--text);">Assigned by <span style="font-weight:400; font-size:11px; color:var(--text-dim2);">names suggested when you add a task — new names you type are added here automatically</span></h3>
         <div id="attAssignedByList"></div>
         <div style="display:flex; gap:8px; margin-top:10px; align-items:end;">
           <div class="field" style="margin:0; flex:1;"><label>Name</label><input type="text" id="attNewAssignedBy" placeholder="e.g. Khalid Al Ahbabi"></div>
@@ -1640,37 +1760,86 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
   </div>
 </div>
 
-<!-- ===== edit attendance day modal ===== -->
+<!-- ===== attendance: one day ===== -->
 <div class="modal-overlay" id="editAttDayModal">
-  <div class="modal wide">
-    <h3><span id="attDayTitle">Log a day</span><span class="close-x" onclick="closeModal('editAttDayModal')">✕</span></h3>
-    <div class="field"><label>Date</label><input type="date" id="attDate"></div>
-    <div class="field"><label>Day type</label>
-      <select id="attDayType">
-        <option value="normal">Normal working day</option>
-        <option value="weekend">Weekend</option>
-        <option value="holiday">Public holiday</option>
-        <option value="sick">Sick leave</option>
-        <option value="leave">Annual leave / vacation</option>
-        <option value="off">Off (other)</option>
-      </select>
+  <div class="modal wide" style="max-width:740px;">
+    <h3>
+      <span class="att-day-titlebar">
+        <button type="button" class="att-daynav" id="attDayPrev" title="Previous day (saves this one)">‹</button>
+        <span id="attDayTitle">—</span>
+        <button type="button" class="att-daynav" id="attDayNext" title="Next day (saves this one)">›</button>
+      </span>
+      <span class="close-x" onclick="closeModal('editAttDayModal')">✕</span>
+    </h3>
+    <div class="field">
+      <label>What kind of day?</label>
+      <div class="att-seg" id="attDayTypeSeg">
+        <button type="button" data-dt="normal">💼 Work day</button>
+        <button type="button" data-dt="holiday">🎉 Public holiday</button>
+        <button type="button" data-dt="leave">🌴 Annual leave</button>
+        <button type="button" data-dt="sick">🤒 Sick leave</button>
+        <button type="button" data-dt="off">⏸ Off (other)</button>
+      </div>
     </div>
-    <div class="field hint" id="attExpectedHint">—</div>
-    <div class="field" id="attSessionsField">
-      <label>Sessions (check-in / check-out) — you can log attendance on any day, including weekends and holidays. Each session can have more than one task.</label>
+    <div class="field" id="attReqField">
+      <label>Required hours this day</label>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input type="number" id="attReqHours" step="0.25" min="0" max="24" style="width:110px;">
+        <span class="att-mini-hint" id="attReqHint"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label id="attSessionsLabel">Check-in / check-out</label>
       <div id="attSessionsList"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn small ghost" id="attAddSessionBtn">+ Add session</button>
+        <button type="button" class="btn small ghost" id="attUsualHoursBtn" style="display:none;">Use usual hours</button>
+      </div>
       <datalist id="attTaskSuggestions"></datalist>
-      <button class="btn small" id="attAddSessionBtn" style="margin-top:8px;">+ Add session</button>
+      <datalist id="attAssignedBySuggestions"></datalist>
     </div>
-    <div class="field"><label>Note (optional)</label><input type="text" id="attNote" placeholder="e.g. reason for leave"></div>
-    <div class="note-box" id="attLivePreview">Total: 0.0 hrs</div>
+    <div class="att-summary" id="attLivePreview">—</div>
+    <div class="field" style="margin-top:12px;"><label>Note (optional)</label><input type="text" id="attNote" placeholder="e.g. Union Day — worked on a report"></div>
     <div class="btn-row">
-      <button class="btn ghost" id="attDeleteDayBtn" style="display:none;">Delete</button>
+      <button class="btn ghost" id="attDeleteDayBtn" style="display:none;">Clear this day</button>
       <button class="btn solid" id="attSaveDayBtn" style="flex:1;">Save</button>
     </div>
   </div>
 </div>
 
+<!-- ===== attendance: a period (range) ===== -->
+<div class="modal-overlay" id="attPeriodModal">
+  <div class="modal wide" style="max-width:740px;">
+    <h3><span>Add a period</span><span class="close-x" onclick="closeModal('attPeriodModal')">✕</span></h3>
+    <div class="field">
+      <label>What is it?</label>
+      <div class="att-seg" id="attPerTypeSeg">
+        <button type="button" data-dt="leave">🌴 Annual leave</button>
+        <button type="button" data-dt="holiday">🎉 Public holiday</button>
+        <button type="button" data-dt="sick">🤒 Sick leave</button>
+        <button type="button" data-dt="off">⏸ Off (other)</button>
+        <button type="button" data-dt="normal">💼 Regular work days</button>
+      </div>
+    </div>
+    <div class="field-grid cols-2">
+      <div class="field"><label>From</label><input type="date" id="attPerFrom"></div>
+      <div class="field"><label>To</label><input type="date" id="attPerTo"></div>
+    </div>
+    <label class="att-check"><input type="checkbox" id="attPerSkipWeekend" checked> Skip Saturdays &amp; Sundays</label>
+    <div id="attPerWorkFields" style="display:none;">
+      <div class="field-grid" style="margin-top:12px;">
+        <div class="field"><label>Check-in</label><input type="time" id="attPerCheckIn"></div>
+        <div class="field"><label>Required (Mon–Thu)</label><input type="number" id="attPerReq" step="0.25" min="0" max="24"></div>
+        <div class="field"><label>Required (Friday)</label><input type="number" id="attPerReqFri" step="0.25" min="0" max="24"></div>
+      </div>
+      <div class="att-mini-hint" style="margin:-4px 0 6px;">Check-out is set to check-in + that day's required hours, so these days land exactly on target. Edit any single day from the calendar if it was different.</div>
+    </div>
+    <label class="att-check"><input type="checkbox" id="attPerOverwrite"> Overwrite days that are already marked</label>
+    <div class="field" style="margin-top:12px;"><label>Note (optional)</label><input type="text" id="attPerNote" placeholder="e.g. Annual leave — family trip"></div>
+    <div class="att-summary" id="attPerPreview">—</div>
+    <button class="btn solid block" id="attPerSaveBtn" style="margin-top:14px;">Add</button>
+  </div>
+</div>
 
 <!-- ===== attendance custom range modal ===== -->
 <div class="modal-overlay" id="attCustomRangeModal">
@@ -2565,11 +2734,7 @@ function enterAttendance(){
   document.getElementById('brandTitle').textContent='AUJ';
   document.getElementById('brandSub').textContent='Dawami — work attendance';
   document.getElementById('brandMark').textContent='🕐';
-  document.getElementById('attSetMonThu').value=attSettings.monThu;
-  document.getElementById('attSetFri').value=attSettings.fri;
-  document.getElementById('attSetRamadan').value=attSettings.ramadan;
-  document.getElementById('attSetStartDate').value=attSettings.startDate||'';
-  renderRangeNavAtt(); renderAttAll();
+  renderAttAll();
   syncStickyOffsets();
 }
 function enterKafalat(){
@@ -2628,7 +2793,7 @@ function computeAttRange(){
   }
   if(attRangeMode==='month'){ const s=new Date(d.getFullYear(),d.getMonth(),1); const e=new Date(d.getFullYear(),d.getMonth()+1,0); return {start:fmtDate(s), end:fmtDate(e)}; }
   if(attRangeMode==='year'){ return {start:`${d.getFullYear()}-01-01`, end:`${d.getFullYear()}-12-31`}; }
-  return {start: attSettings.startDate || '0000-01-01', end: todayKey()};
+  return {start: attSettings.startDate || '0000-01-01', end: '9999-12-31'};
 }
 function attRangeNavLabel(){
   const d=new Date(attRangeAnchor);
@@ -2648,7 +2813,8 @@ function attShiftRange(dir){
 }
 function renderRangeNavAtt(){
   const el=document.getElementById('attRangeNav');
-  if(['day','week','month','year'].includes(attRangeMode)){ el.style.display='flex'; document.getElementById('attRangeNavLabel').textContent=attRangeNavLabel(); }
+  const usesRange = typeof attCurrentTab==='undefined' || attCurrentTab==='overview' || attCurrentTab==='log';
+  if(usesRange && ['day','week','month','year'].includes(attRangeMode)){ el.style.display='flex'; document.getElementById('attRangeNavLabel').textContent=attRangeNavLabel(); }
   else el.style.display='none';
 }
 document.getElementById('attRangeNavPrev').addEventListener('click', ()=>attShiftRange(-1));
@@ -2685,124 +2851,668 @@ function matchesAttSearch(day){
   ));
 }
 
-/* ---------------- attendance: schedule logic ---------------- */
-function isRamadanDate(dateKey){
-  const periods = attSettings.ramadanPeriods || [];
-  return periods.some(p => p.start && p.end && dateKey >= p.start && dateKey <= p.end);
-}
-function expectedHoursFor(dateKey, dayType){
-  if(['weekend','holiday','sick','leave','off'].includes(dayType)) return 0;
-  const wd = new Date(dateKey+'T00:00:00').getDay(); // 0=Sun..6=Sat
-  const ram = isRamadanDate(dateKey);
-  if(wd>=1 && wd<=4) return ram ? attSettings.ramadan : attSettings.monThu; // Mon-Thu
-  if(wd===5) return attSettings.fri; // Friday
-  return 0; // Sat/Sun
-}
-function sessionHours(s){
-  if(!s.checkIn || !s.checkOut) return 0;
-  const [ih,im] = s.checkIn.split(':').map(Number);
-  const [oh,om] = s.checkOut.split(':').map(Number);
-  let mins = (oh*60+om) - (ih*60+im);
-  if(mins<0) mins += 24*60;
-  return Math.round((mins/60)*100)/100;
-}
-function dayActualHours(day){ return Math.round(day.sessions.reduce((s,x)=>s+sessionHours(x),0)*100)/100; }
-function dayExpectedHours(day){ return expectedHoursFor(day.date, day.dayType); }
-function dayOvertime(day){ return Math.max(0, Math.round((dayActualHours(day)-dayExpectedHours(day))*100)/100); }
-function dayShortfall(day){ return Math.max(0, Math.round((dayExpectedHours(day)-dayActualHours(day))*100)/100); }
-function getAttDay(id){ return attDays.find(d=>d.id===id); }
+/* ================= DAWAMI — attendance =================
+   One record per date:
+     { id, date, dayType, requiredHours, note, sessions:[{checkIn, checkOut, workType, tasks:[{task, assignedBy}]}] }
+   dayType: 'normal' (work day) | 'holiday' | 'leave' | 'sick' | 'off'.
+   The KIND of day and the hours WORKED are independent: a public holiday you worked on keeps
+   dayType 'holiday' (nothing required) AND its sessions — so every hour you worked is overtime,
+   instead of one silently replacing the other.
+   requiredHours is stored on each work day (no global schedule / Ramadan periods): it's
+   pre-filled from your last entry (Mon–Thu and Friday remembered separately), default 8, and
+   Saturdays/Sundays default to 0. Weekdays you never logged are flagged in the calendar as
+   "not logged" and are NOT counted in any total until you log them. */
 
-/* Any date not explicitly logged is inferred automatically: weekends need never be
-   logged, and unlogged weekdays are still counted as required (so real gaps show up). */
-function inferDayType(dateKey){
+function attNum(v, def){ const n=parseFloat(v); return isFinite(n) ? n : def; }
+function attParseArr(v){ if(Array.isArray(v)) return v; try{ const x=JSON.parse(v||'[]'); return Array.isArray(x)?x:[]; }catch(e){ return []; } }
+function attEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function isAttWeekend(dateKey){ const wd=new Date(dateKey+'T00:00:00').getDay(); return wd===0 || wd===6; }
+function isAttFriday(dateKey){ return new Date(dateKey+'T00:00:00').getDay()===5; }
+
+/* only used to migrate days logged before requiredHours was stored per day (old fixed schedule) */
+function legacyExpectedHours(dateKey, st){
   const wd = new Date(dateKey+'T00:00:00').getDay();
-  return (wd===0 || wd===6) ? 'weekend' : 'normal';
+  if(wd===0 || wd===6) return 0;
+  if(wd===5) return attNum(st.fri, 3);
+  const ram = (st.ramadanPeriods||[]).some(p=>p && p.start && p.end && dateKey>=p.start && dateKey<=p.end);
+  return ram ? attNum(st.ramadan, 5.5) : attNum(st.monThu, 8);
 }
+function normalizeAttSettings(a, days){
+  a = a || {};
+  let workType = a.lastWorkType;
+  if(!['Office','Online','Field'].includes(workType)){
+    const lastWithSession = [...(days||[])].reverse().find(d=>d && Array.isArray(d.sessions) && d.sessions.length);
+    workType = lastWithSession && ['Office','Online','Field'].includes(lastWithSession.sessions[0].workType) ? lastWithSession.sessions[0].workType : 'Office';
+  }
+  return {
+    startDate: a.startDate ? String(a.startDate).slice(0,10) : '',
+    lastRequired: attNum(a.lastRequired, attNum(a.monThu, 8)),
+    lastRequiredFri: attNum(a.lastRequiredFri, attNum(a.fri, 8)),
+    lastCheckIn: /^\d{2}:\d{2}$/.test(a.lastCheckIn||'') ? a.lastCheckIn : '07:30',
+    lastWorkType: workType,
+    assignedByList: attParseArr(a.assignedByList).filter(Boolean).map(String),
+    /* legacy fixed schedule — kept only so older day records can still be migrated */
+    monThu: attNum(a.monThu, 8), fri: attNum(a.fri, 3), ramadan: attNum(a.ramadan, 5.5), ramadanPeriods: attParseArr(a.ramadanPeriods)
+  };
+}
+function attSettingsToRows(){ return Object.entries(attSettings).map(([k,v])=>[k, (v!==null && typeof v==='object') ? JSON.stringify(v) : v]); }
+function normalizeAttSession(s){
+  return { checkIn: s.checkIn||'', checkOut: s.checkOut||'', workType: ['Office','Online','Field'].includes(s.workType) ? s.workType : 'Office',
+    tasks: (Array.isArray(s.tasks)?s.tasks:[]).filter(t=>t && (t.task||t.assignedBy)).map(t=>({task:String(t.task||''), assignedBy:String(t.assignedBy||'')})) };
+}
+function normalizeAttDays(list, st){
+  st = st || attSettings || {};
+  const byDate = new Map();
+  (Array.isArray(list)?list:[]).forEach((d,i)=>{
+    if(!d || !d.date) return;
+    const date = String(d.date).slice(0,10);
+    let dayType = d.dayType, reqRaw = d.requiredHours;
+    if(dayType==='weekend'){ dayType='normal'; if(reqRaw==null || reqRaw==='') reqRaw=0; }
+    if(!['normal','holiday','leave','sick','off'].includes(dayType)) dayType='normal';
+    let req = attNum(reqRaw, NaN);
+    if(!isFinite(req)) req = dayType==='normal' ? legacyExpectedHours(date, st) : 0;
+    if(dayType!=='normal') req = 0;
+    let sessions = d.sessions;
+    if(typeof sessions==='string'){ try{ sessions = JSON.parse(sessions); }catch(e){ sessions = []; } }
+    sessions = (Array.isArray(sessions)?sessions:[]).filter(s=>s && (s.checkIn||s.checkOut)).map(normalizeAttSession);
+    const rec = { id: d.id ? String(d.id) : ('d'+date.replace(/-/g,'')+'_'+i), date, dayType, requiredHours: Math.round(req*100)/100, note: String(d.note||''), sessions };
+    const prev = byDate.get(date);
+    if(prev){
+      /* two records for the same date (e.g. from two devices): merge rather than drop one — a
+         day-off type wins over "work day", and worked sessions from both are kept */
+      if(prev.dayType==='normal' && rec.dayType!=='normal'){ prev.dayType=rec.dayType; prev.requiredHours=0; }
+      const keys = new Set(prev.sessions.map(s=>s.checkIn+'|'+s.checkOut));
+      rec.sessions.forEach(s=>{ if(!keys.has(s.checkIn+'|'+s.checkOut)) prev.sessions.push(s); });
+      if(rec.note && !prev.note.includes(rec.note)) prev.note = prev.note ? prev.note+' · '+rec.note : rec.note;
+    } else byDate.set(date, rec);
+  });
+  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+attSettings = normalizeAttSettings(attSettings, attDays);
+attDays = normalizeAttDays(attDays, attSettings);
+function attPersist(){ attDays = normalizeAttDays(attDays, attSettings); attSettings = normalizeAttSettings(attSettings, attDays); persist(); }
+
+/* ---- time helpers ---- */
+function attToMin(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
+function attFromMin(m){ m=((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function attNowHHMM(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function fmtH(h, signed){
+  const neg = h < -0.0001; const mins = Math.round(Math.abs(h)*60);
+  const H=Math.floor(mins/60), M=mins%60;
+  const s = !mins ? '0h' : (H && M ? `${H}h ${M}m` : H ? `${H}h` : `${M}m`);
+  return (neg ? '−' : (signed && mins ? '+' : '')) + s;
+}
+function sessionMinutes(s){
+  const a=attToMin(s.checkIn), b=attToMin(s.checkOut);
+  if(a==null || b==null) return 0;
+  let m=b-a; if(m<0) m+=1440; // checked out after midnight
+  return m;
+}
+function sessionHours(s){ return sessionMinutes(s)/60; }
+function sessionIsOpen(s){ return !!s.checkIn && !s.checkOut; }
+
+/* ---- per-day math ---- */
+function dayActualHours(day){ return (day.sessions||[]).reduce((t,s)=>t+sessionMinutes(s),0)/60; }
+function dayExpectedHours(day){ return (day.virtual || day.dayType!=='normal') ? 0 : attNum(day.requiredHours, 0); }
+function dayOvertime(day){ const v = dayActualHours(day)-dayExpectedHours(day); return v>1/120 ? v : 0; }
+function dayShortfall(day){
+  if((day.sessions||[]).some(sessionIsOpen) || day.date>todayKey()) return 0; // still in progress / not happened yet
+  const v = dayExpectedHours(day)-dayActualHours(day); return v>1/120 ? v : 0;
+}
+function defaultRequiredFor(dateKey){
+  if(isAttWeekend(dateKey)) return 0;
+  return isAttFriday(dateKey) ? attSettings.lastRequiredFri : attSettings.lastRequired;
+}
+function attDayMap(){ const m=new Map(); attDays.forEach(d=>m.set(d.date,d)); return m; }
+function getAttDay(id){ return attDays.find(d=>d.id===id); }
 function getDayInfo(dateKey){
   const rec = attDays.find(d=>d.date===dateKey);
   if(rec) return rec;
-  return { id:null, date:dateKey, dayType: inferDayType(dateKey), sessions:[], note:'', virtual:true };
+  return { id:null, date:dateKey, dayType:'normal', requiredHours:0, sessions:[], note:'', virtual:true };
+}
+function isAttMissing(dateKey, map){
+  const rec = map ? map.get(dateKey) : attDays.find(d=>d.date===dateKey);
+  if(rec || isAttWeekend(dateKey) || dateKey>=todayKey()) return false;
+  return !attSettings.startDate || dateKey>=attSettings.startDate;
 }
 function allDatesInRange(fromKey, toKey){
   const out=[]; let d=new Date(fromKey+'T00:00:00'); const end=new Date(toKey+'T00:00:00');
   while(d<=end){ out.push(fmtDate(d)); d.setDate(d.getDate()+1); }
   return out;
 }
+function attShiftDate(dateKey, n){ const d=new Date(dateKey+'T00:00:00'); d.setDate(d.getDate()+n); return fmtDate(d); }
+function attPrettyDate(dateKey, withYear){ const d=new Date(dateKey+'T00:00:00'); return `${WEEKDAYS[d.getDay()].slice(0,3)}, ${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}${withYear?', '+d.getFullYear():''}`; }
+const ATT_TYPE_LABEL = {normal:'Work day', holiday:'Public holiday', leave:'Annual leave', sick:'Sick leave', off:'Off'};
+const ATT_TYPE_SHORT = {holiday:'Holiday', leave:'Leave', sick:'Sick', off:'Off'};
+const ATT_TYPE_ICON = {normal:'💼', holiday:'🎉', leave:'🌴', sick:'🤒', off:'⏸'};
+function addAssignedByName(name, silent){
+  name = (name||'').trim();
+  if(!name) return false;
+  if(attSettings.assignedByList.some(n=>n.toLowerCase()===name.toLowerCase())){ if(!silent) showToast('Already in the list'); return false; }
+  attSettings.assignedByList.push(name);
+  attSettings.assignedByList.sort((a,b)=>a.localeCompare(b));
+  return true;
+}
 
-/* ---------------- attendance: tabs ---------------- */
-let attCurrentTab='overview';
+/* ---------------- tabs ---------------- */
+let attCurrentTab='calendar';
 document.getElementById('attTabbar').addEventListener('click',(e)=>{
   const b=e.target.closest('button'); if(!b) return;
   document.querySelectorAll('#attTabbar button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
   attCurrentTab=b.dataset.attTab;
-  ['overview','log','leaves','settings'].forEach(t=>{ document.getElementById('att-tab-'+t).style.display = (t===attCurrentTab)?'block':'none'; });
   renderAttAll();
 });
+function applyAttTabVisibility(){
+  ['calendar','overview','log','settings'].forEach(t=>{ document.getElementById('att-tab-'+t).style.display = (t===attCurrentTab)?'block':'none'; });
+  const usesRange = attCurrentTab==='overview' || attCurrentTab==='log';
+  document.getElementById('attRangeRow').style.display = usesRange ? 'flex' : 'none';
+  renderRangeNavAtt();
+}
 function renderAttAll(){
-  if(attCurrentTab==='overview') renderAttOverview();
+  applyAttTabVisibility();
+  renderAttClockBtn();
+  if(attCurrentTab==='calendar') renderAttCalendar();
+  else if(attCurrentTab==='overview') renderAttOverview();
   else if(attCurrentTab==='log') renderAttLog();
-  else if(attCurrentTab==='leaves') renderAttLeaves();
-  else if(attCurrentTab==='settings'){ renderRamadanList(); renderAssignedByList(); }
+  else if(attCurrentTab==='settings'){ renderAttSettingsForm(); renderAssignedByList(); }
 }
 
-/* ---------------- attendance: overview (sweeps the full calendar from the start date) ---------------- */
-function renderAttOverview(){
-  const now = todayKey();
-  const startDate = attSettings.startDate || now;
-  const allDates = startDate <= now ? allDatesInRange(startDate, now) : [];
+/* ---------------- calendar ---------------- */
+let attCalAnchor = (()=>{ const d=new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+function renderAttCalendar(){
+  const y=attCalAnchor.getFullYear(), m=attCalAnchor.getMonth();
+  document.getElementById('attCalLabel').textContent = `${MONTHS[m]} ${y}`;
+  const map = attDayMap(), today = todayKey();
+  const daysIn = new Date(y,m+1,0).getDate();
+  const lead = (new Date(y,m,1).getDay()+6)%7; // weeks start on Monday, so Sat/Sun sit together at the end
+  let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>`<div class="att-dow${i>=5?' we':''}">${d}</div>`).join('');
+  for(let i=0;i<lead;i++) html += '<div class="att-cell blank"></div>';
+  let tAct=0, tReq=0, tOt=0, tSh=0; const offCount={holiday:0,leave:0,sick:0,off:0}; const missing=[];
+  for(let d=1; d<=daysIn; d++){
+    const dk = fmtDate(new Date(y,m,d));
+    const rec = map.get(dk);
+    const cls = ['att-cell'];
+    if(isAttWeekend(dk)) cls.push('we');
+    if(dk===today) cls.push('today');
+    if(dk>today) cls.push('future');
+    let pill='', main='', sub='';
+    if(rec){
+      if(rec.dayType!=='normal'){ cls.push('st-'+rec.dayType); pill=`<span class="att-pill">${ATT_TYPE_SHORT[rec.dayType]}</span>`; offCount[rec.dayType]++; }
+      const act=dayActualHours(rec), exp=dayExpectedHours(rec), ot=dayOvertime(rec), sh=dayShortfall(rec);
+      const open = rec.sessions.find(sessionIsOpen);
+      if(act>0 || open) cls.push('worked');
+      if(act>0) main = `<span class="att-h">${fmtH(act)}</span>`;
+      if(open && dk===today) sub = `<span class="att-sub live">⏱ in since ${open.checkIn}</span>`;
+      else if(open) sub = `<span class="att-sub neg">no check-out</span>`;
+      else if(ot>0) sub = `<span class="att-sub pos">+${fmtH(ot)} OT</span>`;
+      else if(sh>0) sub = `<span class="att-sub neg">${fmtH(sh)} short</span>`;
+      else if(act>0 && exp>0) sub = `<span class="att-sub">on target</span>`;
+      else if(!act && rec.note) sub = `<span class="att-sub note">${attEsc(rec.note)}</span>`;
+      if(dk<=today){ tAct+=act; tReq+=exp; tOt+=ot; tSh+=sh; }
+    } else if(isAttMissing(dk, map)){
+      cls.push('missing'); sub = `<span class="att-sub neg">not logged</span>`; missing.push(dk);
+    }
+    html += `<button type="button" class="${cls.join(' ')}" data-attday="${dk}" title="${attPrettyDate(dk,true)}"><span class="att-dn">${d}</span>${pill}${main}${sub}</button>`;
+  }
+  const filled = lead+daysIn;
+  for(let i=(filled%7 ? 7-filled%7 : 0); i>0; i--) html += '<div class="att-cell blank"></div>';
+  const grid = document.getElementById('attCalGrid');
+  grid.innerHTML = html;
+  grid.querySelectorAll('[data-attday]').forEach(c=>c.addEventListener('click', ()=>openAttDay(c.dataset.attday)));
 
-  // "By Month" always shows the full history, independent of the period filter — a stable macro view
-  const byMonth = {};
-  allDates.forEach(dateKey=>{
-    const d = getDayInfo(dateKey);
-    const req=dayExpectedHours(d), act=dayActualHours(d), ot=dayOvertime(d);
-    const mk=dateKey.slice(0,7);
-    if(!byMonth[mk]) byMonth[mk]={req:0,act:0,ot:0};
-    byMonth[mk].req+=req; byMonth[mk].act+=act; byMonth[mk].ot+=ot;
-  });
-  const mb = document.getElementById('attMonthBars'); mb.innerHTML='';
-  const months = Object.keys(byMonth).sort((a,b)=>b.localeCompare(a));
-  if(!months.length){ mb.innerHTML='<div class="empty-hint">Set an employment start date in Schedule Settings to see monthly totals</div>'; }
-  const maxReq = Math.max(1, ...months.map(m=>Math.max(byMonth[m].req, byMonth[m].act)));
-  months.forEach(m=>{
-    const v = byMonth[m];
-    const pct = Math.max(2, Math.round((v.act/maxReq)*100));
-    const row = document.createElement('div'); row.className='acct-bar-row'; row.style.marginBottom='12px';
-    row.innerHTML = `<div class="acct-bar-top"><div class="an">${monthLabel(m)}</div><div class="av">${v.act.toFixed(1)} / ${v.req.toFixed(1)} hrs ${v.ot>0?`(+${v.ot.toFixed(1)} OT)`:''}</div></div>
-      <div class="acct-bar-track"><div class="acct-bar-fill" style="width:${pct}%;"></div></div>`;
-    mb.appendChild(row);
-  });
+  const net = tOt - tSh;
+  const offTotal = offCount.holiday+offCount.leave+offCount.sick+offCount.off;
+  document.getElementById('attCalStats').innerHTML =
+    `<div class="att-stat">Worked<b>${fmtH(tAct)}</b></div>`+
+    `<div class="att-stat">Required<b>${fmtH(tReq)}</b></div>`+
+    `<div class="att-stat pos">Overtime<b>+${fmtH(tOt)}</b></div>`+
+    (tSh>0 ? `<div class="att-stat neg">Short<b>${fmtH(tSh)}</b></div>` : '')+
+    `<div class="att-stat ${net>=0?'pos':'neg'}">Net<b>${fmtH(net, true)}</b></div>`+
+    (offTotal ? `<div class="att-stat">Days off<b>${offTotal}</b></div>` : '');
 
-  // hero card + breakdown + recent: honor the selected period filter
+  const mb = document.getElementById('attMissingBar');
+  if(missing.length){
+    mb.innerHTML = `<div class="att-missing"><span>⚠ <b>${missing.length}</b> past weekday${missing.length>1?'s':''} this month ${missing.length>1?'aren\'t':'isn\'t'} logged yet — not counted in any total until you log ${missing.length>1?'them':'it'}.</span><button type="button" class="btn small" id="attFillMissingBtn">Fill with my usual hours…</button></div>`;
+    document.getElementById('attFillMissingBtn').addEventListener('click', ()=>openAttPeriod({type:'normal', from:missing[0], to:missing[missing.length-1]}));
+  } else mb.innerHTML='';
+}
+document.getElementById('attCalPrev').addEventListener('click', ()=>{ attCalAnchor = new Date(attCalAnchor.getFullYear(), attCalAnchor.getMonth()-1, 1); renderAttCalendar(); });
+document.getElementById('attCalNext').addEventListener('click', ()=>{ attCalAnchor = new Date(attCalAnchor.getFullYear(), attCalAnchor.getMonth()+1, 1); renderAttCalendar(); });
+document.getElementById('attCalToday').addEventListener('click', ()=>{ const d=new Date(); attCalAnchor = new Date(d.getFullYear(), d.getMonth(), 1); renderAttCalendar(); });
+
+/* ---------------- check in / check out now ---------------- */
+function attFindOpenSession(){
+  const today=todayKey(), rec=attDays.find(d=>d.date===today);
+  const s = rec && rec.sessions.find(sessionIsOpen);
+  if(s) return {rec, s};
+  /* an open session from yesterday that's still plausible (≤16h ago) — you checked in late and
+     are checking out after midnight; the session stays on the day it started */
+  const yRec = attDays.find(d=>d.date===attShiftDate(today,-1));
+  const ys = yRec && yRec.sessions.find(sessionIsOpen);
+  if(ys){ const elapsed = (attToMin(attNowHHMM())+1440) - attToMin(ys.checkIn); if(elapsed<=16*60) return {rec:yRec, s:ys}; }
+  return null;
+}
+function renderAttClockBtn(){
+  const b = document.getElementById('attClockBtn'); if(!b) return;
+  const open = attFindOpenSession();
+  b.textContent = open ? `⏹ Check out now · in since ${open.s.checkIn}` : '⏱ Check in now';
+  b.className = 'tbtn ' + (open ? 'expense' : 'income');
+}
+document.getElementById('attClockBtn').addEventListener('click', ()=>{
+  const now = attNowHHMM(), open = attFindOpenSession();
+  if(open){
+    open.s.checkOut = now;
+    if(sessionMinutes(open.s)===0){
+      open.rec.sessions = open.rec.sessions.filter(x=>x!==open.s);
+      if(!open.rec.sessions.length && open.rec.dayType==='normal' && !open.rec.note) attDays = attDays.filter(d=>d!==open.rec);
+      attPersist(); showToast('Checked out in the same minute — that check-in was discarded');
+      renderAttAll(); return;
+    }
+    const ot = dayOvertime(open.rec);
+    attPersist();
+    showToast(`Checked out at ${now} — ${fmtH(dayActualHours(open.rec))} that day${ot>0?` (+${fmtH(ot)} overtime)`:''}`);
+  } else {
+    const today = todayKey();
+    let rec = attDays.find(d=>d.date===today);
+    if(!rec){ rec = { id:'d'+Date.now(), date:today, dayType:'normal', requiredHours:defaultRequiredFor(today), note:'', sessions:[] }; attDays.push(rec); }
+    rec.sessions.push({ checkIn:now, checkOut:'', workType:attSettings.lastWorkType, tasks:[] });
+    attPersist();
+    showToast(`Checked in at ${now}${rec.dayType!=='normal' ? ` — ${ATT_TYPE_LABEL[rec.dayType].toLowerCase()}, so it all counts as overtime` : ''}`);
+  }
+  renderAttAll();
+});
+setInterval(()=>{ if(appView==='attendance') renderAttClockBtn(); }, 30000);
+
+/* ---------------- one day: open / edit / save ---------------- */
+let attEdit = null;
+function attUsualSession(dateKey, req){
+  const inMin = attToMin(attSettings.lastCheckIn) ?? 450;
+  const outMin = inMin + Math.round((req>0 ? req : attSettings.lastRequired)*60);
+  let checkOut = attFromMin(outMin);
+  if(dateKey===todayKey() && attToMin(attNowHHMM()) < outMin) checkOut = ''; // today, and the usual end hasn't come yet
+  return { checkIn: attFromMin(inMin), checkOut, workType: attSettings.lastWorkType, tasks:[] };
+}
+function attFormSnapshot(){ return JSON.stringify({t:attEdit.dayType, r:attEdit.req, s:attEdit.sessions, n:attEdit.note}); }
+function openAttDay(dateKey){
+  const rec = attDays.find(d=>d.date===dateKey);
+  const dayType = rec ? rec.dayType : 'normal';
+  const req = (rec && rec.dayType==='normal') ? rec.requiredHours : defaultRequiredFor(dateKey);
+  let sessions = rec ? JSON.parse(JSON.stringify(rec.sessions)) : [];
+  let autoFilled = false;
+  /* an unlogged past (or today's) weekday opens pre-filled with your usual hours — just Save if
+     that's what you worked. Weekends and future days open empty. */
+  if(!rec && !isAttWeekend(dateKey) && dateKey<=todayKey()){ sessions = [attUsualSession(dateKey, req)]; autoFilled = true; }
+  attEdit = { date:dateKey, recId: rec ? rec.id : null, dayType, req, sessions, note: rec ? rec.note : '', autoFilled };
+  attEdit.initial = attFormSnapshot();
+  populateTextSuggestions('attTaskSuggestions', attDays.flatMap(d=>d.sessions.flatMap(s=>(s.tasks||[]).map(t=>t.task))));
+  populateTextSuggestions('attAssignedBySuggestions', attSettings.assignedByList);
+  renderAttDayForm();
+  openModal('editAttDayModal');
+}
+function renderAttDayForm(){
+  const e = attEdit;
+  const d = new Date(e.date+'T00:00:00');
+  document.getElementById('attDayTitle').textContent = `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}${e.date===todayKey()?' · today':''}`;
+  document.querySelectorAll('#attDayTypeSeg button').forEach(b=>b.classList.toggle('active', b.dataset.dt===e.dayType));
+  const isWork = e.dayType==='normal';
+  document.getElementById('attReqField').style.display = isWork ? 'block' : 'none';
+  document.getElementById('attReqHours').value = e.req;
+  document.getElementById('attReqHint').textContent = isAttWeekend(e.date)
+    ? 'Weekend — 0 by default, so anything you work is overtime'
+    : `Pre-filled from your last ${isAttFriday(e.date)?'Friday':'Mon–Thu'} entry — change it and the next days will follow`;
+  document.getElementById('attSessionsLabel').textContent = isWork ? 'Check-in / check-out' : 'Worked anyway? Add check-in / check-out (it all counts as overtime)';
+  document.getElementById('attNote').value = e.note;
+  document.getElementById('attDeleteDayBtn').style.display = e.recId ? 'inline-flex' : 'none';
+  document.getElementById('attUsualHoursBtn').style.display = (!e.sessions.length && isWork) ? 'inline-flex' : 'none';
+  document.getElementById('attAddSessionBtn').textContent = e.sessions.length ? '+ Add another session (split shift)' : '+ Add check-in / check-out';
+  renderAttSessions();
+  updateAttLivePreview();
+}
+function renderAttSessions(){
+  const e = attEdit, isToday = e.date===todayKey();
+  const el = document.getElementById('attSessionsList');
+  el.innerHTML = e.sessions.map((s,i)=>{
+    const nowBtn = f => isToday ? `<button type="button" class="now" data-now="${f}" data-si="${i}">now</button>` : '';
+    const tasks = (s.tasks||[]).map((t,ti)=>`<div class="att-task-row">
+        <input type="text" data-tf="task" data-si="${i}" data-ti="${ti}" value="${attEsc(t.task)}" placeholder="Task (optional)" list="attTaskSuggestions">
+        <input type="text" data-tf="assignedBy" data-si="${i}" data-ti="${ti}" value="${attEsc(t.assignedBy)}" placeholder="Assigned by" list="attAssignedBySuggestions">
+        <span class="rm" data-rmt="${i}:${ti}" title="Remove task">✕</span></div>`).join('');
+    return `<div class="att-sess">
+      <div class="att-sess-top">
+        <span class="tcell"><input type="time" data-sf="checkIn" data-si="${i}" value="${s.checkIn}" aria-label="Check-in">${nowBtn('checkIn')}</span>
+        <span class="arrow">→</span>
+        <span class="tcell"><input type="time" data-sf="checkOut" data-si="${i}" value="${s.checkOut}" aria-label="Check-out">${nowBtn('checkOut')}</span>
+        <select data-sf="workType" data-si="${i}">${['Office','Online','Field'].map(w=>`<option ${s.workType===w?'selected':''}>${w}</option>`).join('')}</select>
+        <span class="dur" data-dur="${i}"></span>
+        <span class="rm" data-rms="${i}" title="Remove this session">✕</span>
+      </div>
+      ${tasks}
+      <span class="addtask" data-addtask="${i}">+ task</span>
+    </div>`;
+  }).join('');
+  e.sessions.forEach((s,i)=>updateAttSessionDur(i));
+  el.querySelectorAll('[data-sf]').forEach(inp=>{
+    const handler = ()=>{ e.sessions[+inp.dataset.si][inp.dataset.sf] = inp.value; e.autoFilled=false; updateAttSessionDur(+inp.dataset.si); updateAttLivePreview(); };
+    inp.addEventListener('input', handler); inp.addEventListener('change', handler);
+  });
+  el.querySelectorAll('[data-now]').forEach(b=>b.addEventListener('click', ()=>{ e.sessions[+b.dataset.si][b.dataset.now] = attNowHHMM(); e.autoFilled=false; renderAttSessions(); updateAttLivePreview(); }));
+  el.querySelectorAll('[data-tf]').forEach(inp=>inp.addEventListener('input', ()=>{ e.sessions[+inp.dataset.si].tasks[+inp.dataset.ti][inp.dataset.tf] = inp.value; }));
+  el.querySelectorAll('[data-rmt]').forEach(b=>b.addEventListener('click', ()=>{ const [si,ti]=b.dataset.rmt.split(':').map(Number); e.sessions[si].tasks.splice(ti,1); renderAttSessions(); }));
+  el.querySelectorAll('[data-addtask]').forEach(b=>b.addEventListener('click', ()=>{ const s=e.sessions[+b.dataset.addtask]; s.tasks=s.tasks||[]; s.tasks.push({task:'',assignedBy:''}); renderAttSessions(); const inputs=el.querySelectorAll(`[data-tf="task"][data-si="${b.dataset.addtask}"]`); if(inputs.length) inputs[inputs.length-1].focus(); }));
+  el.querySelectorAll('[data-rms]').forEach(b=>b.addEventListener('click', ()=>{ e.sessions.splice(+b.dataset.rms,1); e.autoFilled=false; renderAttDayForm(); }));
+}
+function updateAttSessionDur(i){
+  const s = attEdit.sessions[i], el = document.querySelector(`#attSessionsList [data-dur="${i}"]`); if(!el || !s) return;
+  el.classList.remove('live');
+  if(sessionIsOpen(s)){
+    if(attEdit.date===todayKey()){ let m=attToMin(attNowHHMM())-attToMin(s.checkIn); if(m<0) m+=1440; el.textContent=`in progress · ${fmtH(m/60)} so far`; el.classList.add('live'); }
+    else el.textContent='no check-out';
+  } else el.textContent = s.checkIn && s.checkOut ? fmtH(sessionHours(s)) : '';
+}
+function attSessionWarnings(sessions){
+  const w=[]; const iv=[];
+  sessions.forEach((s,i)=>{
+    const n = sessions.length>1 ? `Session ${i+1}` : 'This session';
+    if(s.checkOut && !s.checkIn) w.push(`${n} has a check-out but no check-in.`);
+    if(s.checkIn && s.checkOut){
+      const a=attToMin(s.checkIn), b=attToMin(s.checkOut), m=sessionMinutes(s);
+      if(b<a) w.push(`${n} ends after midnight — counted as ${fmtH(m/60)} (it stays on this day).`);
+      if(m===0) w.push(`${n} has the same check-in and check-out.`);
+      if(m>16*60) w.push(`${n} is ${fmtH(m/60)} long — double-check the times.`);
+      iv.push({i, a, b: a+m});
+    }
+  });
+  for(let x=0;x<iv.length;x++) for(let y=x+1;y<iv.length;y++){
+    if(iv[x].a < iv[y].b && iv[y].a < iv[x].b) w.push(`Sessions ${iv[x].i+1} and ${iv[y].i+1} overlap — the overlap is counted twice.`);
+  }
+  return w;
+}
+function updateAttLivePreview(){
+  const e = attEdit;
+  const d = { date:e.date, dayType:e.dayType, requiredHours: e.dayType==='normal' ? attNum(e.req,0) : 0, sessions:e.sessions };
+  const act=dayActualHours(d), exp=dayExpectedHours(d), ot=dayOvertime(d), sh=dayShortfall(d);
+  const lines=[];
+  if(e.dayType==='normal'){
+    if(exp===0) lines.push(act>0 ? `Nothing required${isAttWeekend(e.date)?' on a weekend':''} — all <b>${fmtH(act)}</b> count as <span class="pos">overtime</span>.` : `Nothing required${isAttWeekend(e.date)?' — it\'s a weekend':''}.`);
+    else lines.push(`Worked <b>${fmtH(act)}</b> of <b>${fmtH(exp)}</b> required → ${ot>0 ? `<span class="pos">+${fmtH(ot)} overtime</span>` : sh>0 ? `<span class="neg">${fmtH(sh)} short</span>` : (act>0 ? 'exactly on target ✓' : 'nothing logged yet')}`);
+  } else {
+    const label = ATT_TYPE_LABEL[e.dayType];
+    lines.push(act>0 ? `${label} — nothing was required, so all <b>${fmtH(act)}</b> you worked count as <span class="pos">overtime</span>.` : `${label} — no hours required.`);
+  }
+  e.sessions.forEach((s,i)=>{ if(sessionIsOpen(s)) lines.push(e.date===todayKey() ? `⏱ ${e.sessions.length>1?'Session '+(i+1)+' is':'You\'re'} still checked in since ${s.checkIn} — add the check-out when you leave (it counts once it has one).` : `<span class="warn">${e.sessions.length>1?'Session '+(i+1):'This session'} has no check-out — it won't count until you add one.</span>`); });
+  attSessionWarnings(e.sessions).forEach(t=>lines.push(`<span class="warn">⚠ ${t}</span>`));
+  if(e.autoFilled) lines.push(`<span style="color:var(--text-dim2);">Pre-filled with your usual hours — just Save if that's what you worked.</span>`);
+  document.getElementById('attLivePreview').innerHTML = lines.join('<br>');
+}
+document.getElementById('attDayTypeSeg').addEventListener('click', (ev)=>{
+  const b = ev.target.closest('button'); if(!b) return;
+  const e = attEdit, newType = b.dataset.dt;
+  if(newType===e.dayType) return;
+  e.dayType = newType;
+  if(newType!=='normal' && e.autoFilled){ e.sessions=[]; e.autoFilled=false; } // drop hours we guessed, never hours you entered
+  if(newType==='normal' && !e.sessions.length && !isAttWeekend(e.date) && e.date<=todayKey()){ e.sessions=[attUsualSession(e.date, attNum(e.req,0))]; e.autoFilled=true; }
+  renderAttDayForm();
+});
+document.getElementById('attReqHours').addEventListener('input', (ev)=>{
+  const e = attEdit; e.req = ev.target.value==='' ? '' : attNum(ev.target.value, 0);
+  if(e.autoFilled && e.sessions.length===1){ e.sessions = [attUsualSession(e.date, attNum(e.req,0))]; e.autoFilled = true; renderAttSessions(); }
+  updateAttLivePreview();
+});
+document.getElementById('attNote').addEventListener('input', (ev)=>{ attEdit.note = ev.target.value; });
+document.getElementById('attAddSessionBtn').addEventListener('click', ()=>{
+  const e = attEdit; e.autoFilled = false;
+  const last = e.sessions[e.sessions.length-1];
+  const startAt = last && last.checkOut ? last.checkOut : (e.sessions.length ? '' : attSettings.lastCheckIn);
+  e.sessions.push({ checkIn:startAt, checkOut:'', workType:last?last.workType:attSettings.lastWorkType, tasks:[] });
+  renderAttDayForm();
+});
+document.getElementById('attUsualHoursBtn').addEventListener('click', ()=>{
+  const e = attEdit; e.sessions = [attUsualSession(e.date, attNum(e.req,0) || defaultRequiredFor(e.date))]; e.autoFilled=false; renderAttDayForm();
+});
+
+/* writes the form into attDays; returns false (and says why) if it can't */
+function attCommitDay(){
+  const e = attEdit;
+  const sessions = e.sessions.filter(s=>s.checkIn || s.checkOut).map(normalizeAttSession);
+  if(sessions.some(s=>!s.checkIn)){ showToast('A session has a check-out but no check-in'); return false; }
+  if(e.dayType==='normal' && !sessions.length){ showToast('Add a check-in time — or pick the kind of day (holiday, leave…)'); return false; }
+  let req = attNum(e.req, NaN);
+  if(e.dayType==='normal' && (!isFinite(req) || req<0 || req>24)){ showToast('Required hours must be between 0 and 24'); return false; }
+  if(e.dayType!=='normal') req = 0;
+  const rec = { id: e.recId || ('d'+Date.now()), date:e.date, dayType:e.dayType, requiredHours:Math.round(req*100)/100, note:(e.note||'').trim(), sessions };
+  attDays = attDays.filter(d=>d.date!==e.date && d.id!==rec.id);
+  attDays.push(rec);
+  /* remember for next time: required hours (Mon–Thu and Friday separately), usual check-in, work type */
+  if(e.dayType==='normal' && !isAttWeekend(e.date)){
+    if(isAttFriday(e.date)) attSettings.lastRequiredFri = rec.requiredHours; else attSettings.lastRequired = rec.requiredHours;
+    if(sessions[0] && sessions[0].checkIn) attSettings.lastCheckIn = sessions[0].checkIn;
+  }
+  if(sessions[0]) attSettings.lastWorkType = sessions[0].workType;
+  sessions.forEach(s=>s.tasks.forEach(t=>{ if(t.assignedBy) addAssignedByName(t.assignedBy, true); }));
+  attPersist();
+  e.recId = rec.id; e.autoFilled = false; e.initial = attFormSnapshot();
+  return true;
+}
+document.getElementById('attSaveDayBtn').addEventListener('click', ()=>{
+  if(!attCommitDay()) return;
+  closeModal('editAttDayModal'); renderAttAll(); showToast('Saved');
+});
+function attStepDay(dir){
+  /* moving to the previous/next day saves this one first — but only if you changed something */
+  const prefilledNew = !attEdit.recId && attEdit.autoFilled;
+  if(prefilledNew || attFormSnapshot()!==attEdit.initial){ if(!attCommitDay()) return; showToast('Saved'); }
+  openAttDay(attShiftDate(attEdit.date, dir));
+  renderAttAll();
+}
+document.getElementById('attDayPrev').addEventListener('click', ()=>attStepDay(-1));
+document.getElementById('attDayNext').addEventListener('click', ()=>attStepDay(1));
+document.getElementById('attDeleteDayBtn').addEventListener('click', ()=>{
+  const e = attEdit; if(!e.recId) return;
+  attDays = attDays.filter(d=>d.date!==e.date);
+  attPersist(); closeModal('editAttDayModal'); renderAttAll(); showToast('Day cleared');
+});
+document.getElementById('addAttDayBtn').addEventListener('click', ()=>openAttDay(todayKey()));
+
+/* ---------------- a period: annual leave, holidays, or regular work days in one go ---------------- */
+let attPerType = 'leave';
+function openAttPeriod(opts){
+  opts = opts || {};
+  attPerType = opts.type || 'leave';
+  document.getElementById('attPerFrom').value = opts.from || todayKey();
+  document.getElementById('attPerTo').value = opts.to || opts.from || todayKey();
+  document.getElementById('attPerSkipWeekend').checked = true;
+  document.getElementById('attPerOverwrite').checked = false;
+  document.getElementById('attPerNote').value = '';
+  document.getElementById('attPerCheckIn').value = attSettings.lastCheckIn;
+  document.getElementById('attPerReq').value = attSettings.lastRequired;
+  document.getElementById('attPerReqFri').value = attSettings.lastRequiredFri;
+  renderAttPeriodForm();
+  openModal('attPeriodModal');
+}
+function renderAttPeriodForm(){
+  document.querySelectorAll('#attPerTypeSeg button').forEach(b=>b.classList.toggle('active', b.dataset.dt===attPerType));
+  document.getElementById('attPerWorkFields').style.display = attPerType==='normal' ? 'block' : 'none';
+  document.getElementById('attPerNote').placeholder = attPerType==='normal' ? 'Optional' : attPerType==='holiday' ? 'e.g. Union Day' : 'e.g. Annual leave — family trip';
+  updateAttPeriodPreview();
+}
+function attPeriodPlan(){
+  const from = document.getElementById('attPerFrom').value, to = document.getElementById('attPerTo').value;
+  if(!from || !to) return {error:'Pick both dates.'};
+  if(to<from) return {error:'The end date is before the start date.'};
+  const dates = allDatesInRange(from, to);
+  if(dates.length>370) return {error:'Pick a period of one year or less.'};
+  const skipWe = document.getElementById('attPerSkipWeekend').checked;
+  const overwrite = document.getElementById('attPerOverwrite').checked;
+  const note = document.getElementById('attPerNote').value.trim();
+  const map = attDayMap();
+  const plan = { entries:[], skipWeekend:0, skipExisting:0, keepWorked:0, from, to };
+  const checkIn = document.getElementById('attPerCheckIn').value || attSettings.lastCheckIn;
+  const reqMon = attNum(document.getElementById('attPerReq').value, attSettings.lastRequired);
+  const reqFri = attNum(document.getElementById('attPerReqFri').value, attSettings.lastRequiredFri);
+  plan.checkIn = checkIn; plan.reqMon = reqMon; plan.reqFri = reqFri;
+  dates.forEach(dk=>{
+    if(skipWe && isAttWeekend(dk)){ plan.skipWeekend++; return; }
+    const rec = map.get(dk);
+    if(attPerType==='normal'){
+      if(rec && !overwrite){ plan.skipExisting++; return; }
+      const req = isAttFriday(dk) ? reqFri : reqMon;
+      const sessions = req>0 ? [{ checkIn, checkOut: attFromMin(attToMin(checkIn)+Math.round(req*60)), workType: attSettings.lastWorkType, tasks:[] }] : [];
+      plan.entries.push({ date:dk, rec:{ id: rec ? rec.id : null, date:dk, dayType:'normal', requiredHours:req, note, sessions } });
+    } else {
+      if(!rec){ plan.entries.push({ date:dk, rec:{ id:null, date:dk, dayType:attPerType, requiredHours:0, note, sessions:[] } }); return; }
+      if(rec.dayType==='normal'){
+        /* a day you already logged hours on: it becomes a holiday/leave day but the hours stay —
+           and since nothing is required on it, every one of them is overtime */
+        if(rec.sessions.length) plan.keepWorked++;
+        plan.entries.push({ date:dk, rec:{ ...rec, dayType:attPerType, requiredHours:0, note: note || rec.note } });
+        return;
+      }
+      if(!overwrite){ plan.skipExisting++; return; }
+      plan.entries.push({ date:dk, rec:{ ...rec, dayType:attPerType, requiredHours:0, note: note || rec.note } });
+    }
+  });
+  return plan;
+}
+function updateAttPeriodPreview(){
+  const el = document.getElementById('attPerPreview');
+  const p = attPeriodPlan();
+  if(p.error){ el.innerHTML = `<span class="warn">${p.error}</span>`; return; }
+  const n = p.entries.length;
+  const extras = [];
+  if(p.skipWeekend) extras.push(`${p.skipWeekend} Sat/Sun skipped`);
+  if(p.skipExisting) extras.push(`${p.skipExisting} already marked — left as is`);
+  let html;
+  if(!n) html = 'Nothing to add with these settings.';
+  else if(attPerType==='normal'){
+    const out = h => attFromMin(attToMin(p.checkIn)+Math.round(h*60));
+    html = `<b>${n}</b> work day${n>1?'s':''} will be filled: Mon–Thu <b>${p.checkIn} → ${out(p.reqMon)}</b>, Friday <b>${p.checkIn} → ${out(p.reqFri)}</b> (on target, no overtime).`;
+  } else {
+    html = `<b>${n}</b> day${n>1?'s':''} will be marked as <b>${ATT_TYPE_LABEL[attPerType].toLowerCase()}</b>.`;
+    if(p.keepWorked) html += `<br>${p.keepWorked} of them already ha${p.keepWorked>1?'ve':'s'} hours logged — those hours are kept and count as <span class="pos">overtime</span>.`;
+  }
+  if(extras.length) html += `<br><span style="color:var(--text-dim2);">${extras.join(' · ')}</span>`;
+  el.innerHTML = html;
+  document.getElementById('attPerSaveBtn').textContent = n ? `Add ${n} day${n>1?'s':''}` : 'Add';
+}
+document.getElementById('attPerTypeSeg').addEventListener('click', (ev)=>{ const b=ev.target.closest('button'); if(!b) return; attPerType=b.dataset.dt; renderAttPeriodForm(); });
+['attPerFrom','attPerTo','attPerSkipWeekend','attPerOverwrite','attPerCheckIn','attPerReq','attPerReqFri','attPerNote'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateAttPeriodPreview);
+  document.getElementById(id).addEventListener('change', updateAttPeriodPreview);
+});
+document.getElementById('attPerFrom').addEventListener('change', ()=>{ const f=document.getElementById('attPerFrom'), t=document.getElementById('attPerTo'); if(f.value && (!t.value || t.value<f.value)){ t.value=f.value; updateAttPeriodPreview(); } });
+document.getElementById('attPerSaveBtn').addEventListener('click', ()=>{
+  const p = attPeriodPlan();
+  if(p.error){ showToast(p.error); return; }
+  if(!p.entries.length){ showToast('Nothing to add'); return; }
+  const dates = new Set(p.entries.map(x=>x.date));
+  attDays = attDays.filter(d=>!dates.has(d.date));
+  p.entries.forEach((x,i)=>attDays.push({ ...x.rec, id: x.rec.id || ('d'+Date.now()+'_'+i) }));
+  if(attPerType==='normal'){
+    attSettings.lastCheckIn = p.checkIn; attSettings.lastRequired = p.reqMon; attSettings.lastRequiredFri = p.reqFri;
+  }
+  attPersist();
+  const f = new Date(p.from+'T00:00:00'); attCalAnchor = new Date(f.getFullYear(), f.getMonth(), 1);
+  closeModal('attPeriodModal'); renderAttAll();
+  showToast(`Added ${p.entries.length} day${p.entries.length>1?'s':''}`);
+});
+document.getElementById('addAttPeriodBtn').addEventListener('click', ()=>openAttPeriod({type:'leave'}));
+
+/* ---------------- summary ---------------- */
+function attPeriodRecords(){
   const r = computeAttRange();
-  const filterStart = r.start < startDate ? startDate : r.start;
-  const filterEnd = r.end > now ? now : r.end;
-  const periodDates = filterStart <= filterEnd ? allDatesInRange(filterStart, filterEnd) : [];
-  let pReq=0, pAct=0, pOt=0;
-  const periodDays = [];
-  periodDates.forEach(dateKey=>{
-    const d = getDayInfo(dateKey);
-    if(attSearchQuery && !matchesAttSearch(d)) return;
-    pReq+=dayExpectedHours(d); pAct+=dayActualHours(d); pOt+=dayOvertime(d);
-    if(d.sessions.length || d.dayType!=='normal') periodDays.push(d);
-  });
-  document.getElementById('attOtBalance').innerHTML = `<span class="cur">hrs</span>${pOt.toFixed(1)}`;
-  document.getElementById('attReqYtd').textContent = pReq.toFixed(1)+' hrs';
-  document.getElementById('attActYtd').textContent = pAct.toFixed(1)+' hrs';
-
-  renderAttBreakdown(periodDays);
-
-  const rel = document.getElementById('attRecent');
-  const recent = [...periodDays].filter(d=>!d.virtual).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
-  rel.innerHTML = recent.length ? '' : '<div class="empty-hint">No entries in this period</div>';
-  recent.forEach(d=>{
-    const act=dayActualHours(d), req=dayExpectedHours(d), ot=dayOvertime(d);
-    const row=document.createElement('div'); row.className='list-row'; row.style.cursor='default';
-    row.innerHTML = `<div class="list-icon">🕐</div><div class="ltxt"><div class="ln1">${d.date} <span class="badge ${d.dayType}">${d.dayType}</span></div><div class="ln2">${act}h worked${ot>0?` · +${ot}h OT`:''}${d.note?' · '+d.note:''}</div></div><div class="lval">${act}/${req}h</div>`;
-    rel.appendChild(row);
-  });
+  const start = attSettings.startDate && attSettings.startDate>r.start ? attSettings.startDate : r.start;
+  return { r, start, end:r.end, list: attDays.filter(d=>d.date>=start && d.date<=r.end && matchesAttSearch(d)) };
 }
+function renderAttOverview(){
+  const today = todayKey();
+  const { start, end, list } = attPeriodRecords();
+  let act=0, req=0, ot=0, sh=0;
+  const cnt = { worked:0, holiday:0, leave:0, sick:0, off:0, workedOff:0, weekendWorked:0 };
+  list.forEach(d=>{
+    if(d.date<=today){ act+=dayActualHours(d); req+=dayExpectedHours(d); ot+=dayOvertime(d); sh+=dayShortfall(d); }
+    const a = dayActualHours(d);
+    if(a>0) cnt.worked++;
+    if(d.dayType!=='normal'){ cnt[d.dayType]++; if(a>0) cnt.workedOff++; }
+    else if(a>0 && isAttWeekend(d.date)) cnt.weekendWorked++;
+  });
+  let missing = 0;
+  if(!attSearchQuery){ const mEnd = end<today ? end : attShiftDate(today,-1); if(start<=mEnd){ const map=attDayMap(); allDatesInRange(start, mEnd).forEach(dk=>{ if(isAttMissing(dk,map)) missing++; }); } }
+  document.getElementById('attOtBalance').innerHTML = `<span class="cur">hrs</span>+${fmtH(ot)}`;
+  document.getElementById('attActYtd').textContent = fmtH(act);
+  document.getElementById('attReqYtd').textContent = fmtH(req);
+  document.getElementById('attShortYtd').textContent = sh>0 ? fmtH(sh) : '0h';
+  const net = ot-sh;
+  const netEl = document.getElementById('attNetYtd'); netEl.textContent = fmtH(net, true); netEl.parentElement.className = 'hero-sub '+(net>=0?'income':'expense');
 
+  const tile = (label, val, cls) => `<div class="att-stat ${cls||''}">${label}<b>${val}</b></div>`;
+  document.getElementById('attDayCounts').innerHTML =
+    tile('Days worked', cnt.worked) +
+    tile('Public holidays', cnt.holiday) +
+    tile('Annual leave', cnt.leave) +
+    tile('Sick leave', cnt.sick) +
+    tile('Off (other)', cnt.off) +
+    tile('Worked on a day off', cnt.workedOff, cnt.workedOff?'pos':'') +
+    tile('Worked on a weekend', cnt.weekendWorked, cnt.weekendWorked?'pos':'') +
+    (attSearchQuery ? '' : tile('Weekdays not logged', missing, missing?'neg':''));
+
+  renderAttLeaveRuns(list.filter(d=>d.dayType!=='normal'));
+
+  /* by month — whole history, logged days only */
+  const byMonth = {};
+  attDays.filter(d=>d.date<=today && (!attSettings.startDate || d.date>=attSettings.startDate)).forEach(d=>{
+    const mk=d.date.slice(0,7); const v = byMonth[mk] = byMonth[mk] || {act:0,req:0,ot:0,sh:0};
+    v.act+=dayActualHours(d); v.req+=dayExpectedHours(d); v.ot+=dayOvertime(d); v.sh+=dayShortfall(d);
+  });
+  const mb = document.getElementById('attMonthBars');
+  const months = Object.keys(byMonth).sort((a,b)=>b.localeCompare(a));
+  if(!months.length) mb.innerHTML='<div class="empty-hint">Nothing logged yet</div>';
+  else{
+    const maxV = Math.max(1, ...months.map(m=>Math.max(byMonth[m].req, byMonth[m].act)));
+    mb.innerHTML = months.map(m=>{ const v=byMonth[m]; const pct=Math.max(2, Math.round(v.act/maxV*100));
+      return `<div style="margin-bottom:12px;"><div class="acct-bar-top"><div class="an">${monthLabel(m)}</div><div class="av">${fmtH(v.act)} / ${fmtH(v.req)}${v.ot>0?` <span style="color:var(--income-soft);">+${fmtH(v.ot)} OT</span>`:''}${v.sh>0?` <span style="color:var(--expense-soft);">${fmtH(v.sh)} short</span>`:''}</div></div>
+        <div class="acct-bar-track"><div class="acct-bar-fill" style="width:${pct}%;"></div></div></div>`; }).join('');
+  }
+  renderAttBreakdown(list);
+}
+function attOnlyWeekendsBetween(a, b){
+  let d = attShiftDate(a, 1), guard=0;
+  while(d<b && guard<10){ if(!isAttWeekend(d)) return false; d = attShiftDate(d,1); guard++; }
+  return guard<10;
+}
+function renderAttLeaveRuns(offDays){
+  const el = document.getElementById('attLeavesView');
+  const runs = [];
+  offDays.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(d=>{
+    const last = runs[runs.length-1];
+    if(last && last.type===d.dayType && last.note===(d.note||'') && attOnlyWeekendsBetween(last.to, d.date)){ last.to=d.date; last.days.push(d); }
+    else runs.push({ type:d.dayType, note:d.note||'', from:d.date, to:d.date, days:[d] });
+  });
+  if(!runs.length){ el.innerHTML='<div class="empty-hint">No leaves or holidays in this period — add a range with “📅 Add a period”.</div>'; return; }
+  el.innerHTML = runs.slice().reverse().map((r,i)=>{
+    const worked = r.days.reduce((t,d)=>t+dayActualHours(d),0);
+    const range = r.from===r.to ? attPrettyDate(r.from,true) : `${attPrettyDate(r.from)} → ${attPrettyDate(r.to,true)}`;
+    return `<div class="list-row" style="cursor:default;">
+      <div class="list-icon">${ATT_TYPE_ICON[r.type]}</div>
+      <div class="ltxt"><div class="ln1">${ATT_TYPE_LABEL[r.type]} <span class="badge ${r.type}">${r.days.length} day${r.days.length>1?'s':''}</span></div>
+        <div class="ln2">${range}${r.note?' · '+attEsc(r.note):''}${worked>0?` · <span style="color:var(--income-soft);">worked ${fmtH(worked)} → overtime</span>`:''}</div></div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn small ghost" data-runopen="${r.from}">Open</button>
+        <button type="button" class="btn small ghost" data-rundel="${runs.length-1-i}" style="color:var(--expense-soft);">Remove</button>
+      </div></div>`;
+  }).join('');
+  el.querySelectorAll('[data-runopen]').forEach(b=>b.addEventListener('click', ()=>openAttDay(b.dataset.runopen)));
+  el.querySelectorAll('[data-rundel]').forEach(b=>b.addEventListener('click', ()=>{
+    if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='Tap again to remove'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent='Remove'; } }, 3000); return; }
+    const run = runs[+b.dataset.rundel]; const dates = new Set(run.days.map(d=>d.date));
+    /* days you actually worked on go back to normal work days (hours kept); the rest are removed */
+    attDays = attDays.flatMap(d=>{
+      if(!dates.has(d.date)) return [d];
+      if(d.sessions.length) return [{ ...d, dayType:'normal', requiredHours:defaultRequiredFor(d.date) }];
+      return [];
+    });
+    attPersist(); renderAttAll(); showToast('Removed');
+  }));
+}
 let attBreakdownMode='workType';
 document.getElementById('attBreakdownTabs').addEventListener('click', (e)=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -2812,292 +3522,89 @@ document.getElementById('attBreakdownTabs').addEventListener('click', (e)=>{
 function renderAttBreakdown(days){
   const el = document.getElementById('attBreakdown');
   const sums = {};
-  days.forEach(d=>{
-    d.sessions.forEach(s=>{
-      const h = sessionHours(s);
-      if(attBreakdownMode==='workType'){
-        const key = s.workType||'Online';
-        sums[key]=(sums[key]||0)+h;
-      } else {
-        (s.tasks||[]).forEach(t=>{
-          const key = t.assignedBy || 'Unassigned';
-          sums[key]=(sums[key]||0)+ h/((s.tasks||[]).length||1);
-        });
-      }
-    });
-  });
+  days.forEach(d=>d.sessions.forEach(s=>{
+    const h = sessionHours(s); if(!h) return;
+    if(attBreakdownMode==='workType'){ const k=s.workType||'Office'; sums[k]=(sums[k]||0)+h; }
+    else{
+      const tks = (s.tasks||[]).length ? s.tasks : [{assignedBy:''}];
+      tks.forEach(t=>{ const k=t.assignedBy||'Unassigned'; sums[k]=(sums[k]||0)+h/tks.length; });
+    }
+  }));
   const entries = Object.entries(sums).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(!entries.length){ el.innerHTML='<div class="empty-hint">No sessions in this period</div>'; return; }
   const total = entries.reduce((s,[,v])=>s+v,0) || 1;
-  if(!entries.length){ el.innerHTML = '<div class="empty-hint">No sessions in this period</div>'; return; }
-  el.innerHTML='';
-  entries.forEach(([label,val])=>{
-    const pct = Math.round((val/total)*100);
-    const row=document.createElement('div'); row.style.marginBottom='10px';
-    row.innerHTML = `<div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;"><span>${label}</span><span style="color:var(--text-dim);">${val.toFixed(1)}h · ${pct}%</span></div>
-      <div class="bar-cell"><div class="bar-fill" style="width:${pct}%; background:var(--gold);"></div></div>`;
-    el.appendChild(row);
-  });
+  el.innerHTML = entries.map(([label,val])=>{ const pct=Math.round(val/total*100);
+    return `<div style="margin-bottom:10px;"><div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;"><span>${attEsc(label)}</span><span style="color:var(--text-dim);">${fmtH(val)} · ${pct}%</span></div>
+      <div class="bar-cell"><div class="bar-fill" style="width:${pct}%; background:var(--gold);"></div></div></div>`; }).join('');
 }
 
-/* ---------------- attendance: daily log (only real logged entries — no clutter) ---------------- */
+/* ---------------- log ---------------- */
+let attLogFilterMode='all';
+document.getElementById('attLogFilter').addEventListener('click', (e)=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#attLogFilter button').forEach(x=>x.classList.toggle('active', x===b));
+  attLogFilterMode=b.dataset.lf; renderAttLog();
+});
 function renderAttLog(){
   const el = document.getElementById('attLogView');
-  const r = computeAttRange();
-  const workDays = attDays.filter(d=>d.sessions && d.sessions.length && d.date>=r.start && d.date<=r.end && matchesAttSearch(d));
-  if(!workDays.length){ el.innerHTML='<div class="panel"><div class="empty-hint">No work days logged in this period</div></div>'; return; }
-  const groups={};
-  workDays.forEach(d=>{ const mk=d.date.slice(0,7); (groups[mk]=groups[mk]||[]).push(d); });
-
-  const months = Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+  let { list } = attPeriodRecords();
+  if(attLogFilterMode==='work') list = list.filter(d=>dayActualHours(d)>0 || d.sessions.some(sessionIsOpen));
+  else if(attLogFilterMode==='off') list = list.filter(d=>d.dayType!=='normal');
+  else if(attLogFilterMode==='ot') list = list.filter(d=>dayOvertime(d)>0);
+  if(!list.length){ el.innerHTML='<div class="panel"><div class="empty-hint">Nothing logged in this period</div></div>'; return; }
+  const groups = {};
+  list.forEach(d=>{ (groups[d.date.slice(0,7)] = groups[d.date.slice(0,7)] || []).push(d); });
   el.innerHTML='';
-  months.forEach(mk=>{
+  Object.keys(groups).sort((a,b)=>b.localeCompare(a)).forEach(mk=>{
     const days = groups[mk].sort((a,b)=>b.date.localeCompare(a.date));
-    const monReq = days.reduce((s,d)=>s+dayExpectedHours(d),0);
-    const monAct = days.reduce((s,d)=>s+dayActualHours(d),0);
+    const mAct = days.reduce((s,d)=>s+dayActualHours(d),0), mOt = days.reduce((s,d)=>s+dayOvertime(d),0);
     const head=document.createElement('div'); head.className='group-head'; head.style.cursor='default';
-    head.innerHTML = `<div class="gh-l">${monthLabel(mk)}</div><div class="gh-r"><span class="gh-count">${days.length} day${days.length>1?'s':''}</span><span class="gh-total pos">${monAct.toFixed(1)} / ${monReq.toFixed(1)} hrs</span></div>`;
+    head.innerHTML = `<div class="gh-l">${monthLabel(mk)}</div><div class="gh-r"><span class="gh-count">${days.length} day${days.length>1?'s':''}</span><span class="gh-total pos">${fmtH(mAct)}${mOt>0?` · +${fmtH(mOt)} OT`:''}</span></div>`;
     el.appendChild(head);
     const body=document.createElement('div'); body.className='group-body';
-    days.forEach(d=>{
-      const act=dayActualHours(d), req=dayExpectedHours(d), ot=dayOvertime(d);
-      const taskSummary = d.sessions.flatMap(s=>s.tasks||[]).map(t=>t.task).filter(Boolean).join(', ');
-      const row=document.createElement('div'); row.className='tx-row';
-      row.innerHTML = `<div class="tx-icon">🕐</div>
-        <div class="tx-info"><div class="tn">${d.date} <span class="badge ${d.dayType}">${d.dayType}</span></div>
-        <div class="ts">${taskSummary || d.sessions.length+' session(s)'}</div></div>
-        <div class="tx-amt ${ot>0?'income':''}">${act}/${req}h${ot>0?` +${ot}OT`:''}</div>
-        <div class="tx-actions"><span data-edit="${d.id}">✎</span><span data-del="${d.id}">✕</span></div>`;
-      body.appendChild(row);
-    });
+    body.innerHTML = days.map(d=>{
+      const act=dayActualHours(d), ot=dayOvertime(d), sh=dayShortfall(d);
+      const times = d.sessions.map(s=>`${s.checkIn}→${s.checkOut||'…'}`).join(', ');
+      const tasks = d.sessions.flatMap(s=>s.tasks||[]).map(t=>t.task).filter(Boolean).join(', ');
+      const info = [times, tasks, d.note].filter(Boolean).map(attEsc).join(' · ') || '—';
+      const amt = act>0 ? `${fmtH(act)}${ot>0?` <span style="color:var(--income-soft);">+${fmtH(ot)}</span>`:''}${sh>0?` <span style="color:var(--expense-soft);">−${fmtH(sh)}</span>`:''}` : '';
+      return `<div class="tx-row" data-logday="${d.date}" style="cursor:pointer;">
+        <div class="tx-icon">${ATT_TYPE_ICON[d.dayType]}</div>
+        <div class="tx-info"><div class="tn">${attPrettyDate(d.date)}${d.dayType!=='normal'?` <span class="badge ${d.dayType}">${ATT_TYPE_LABEL[d.dayType]}</span>`:''}${isAttWeekend(d.date)&&d.dayType==='normal'?' <span class="badge weekend">Weekend</span>':''}</div>
+        <div class="ts">${info}</div></div>
+        <div class="tx-amt">${amt}</div></div>`;
+    }).join('');
     el.appendChild(body);
   });
-  el.querySelectorAll('[data-del]').forEach(b=>{ b.addEventListener('click', ()=>{ attDays=attDays.filter(x=>x.id!==b.dataset.del); persist(); renderAttAll(); }); });
-  el.querySelectorAll('[data-edit]').forEach(b=>{ b.addEventListener('click', ()=>{ openEditAttDay(getAttDay(b.dataset.edit)); }); });
+  el.querySelectorAll('[data-logday]').forEach(r=>r.addEventListener('click', ()=>openAttDay(r.dataset.logday)));
 }
 
-/* ---------------- attendance: leaves & holidays ---------------- */
-function renderAttLeaves(){
-  const el = document.getElementById('attLeavesView');
-  const r = computeAttRange();
-  const leaves = attDays.filter(d=>['holiday','sick','leave','off'].includes(d.dayType) && d.date>=r.start && d.date<=r.end && matchesAttSearch(d)).sort((a,b)=>b.date.localeCompare(a.date));
-  if(!leaves.length){ el.innerHTML='<div class="panel"><div class="empty-hint">No leaves or holidays in this period</div></div>'; return; }
-  const card = document.createElement('div'); card.className='card';
-  leaves.forEach(d=>{
-    const row=document.createElement('div'); row.className='list-row';
-    row.innerHTML=`<div class="list-icon">📌</div><div class="ltxt"><div class="ln1">${d.date} <span class="badge ${d.dayType}">${d.dayType}</span></div><div class="ln2">${d.note||'—'}</div></div><div class="lval" style="color:var(--text-dim); font-size:14px;">✎</div>`;
-    row.addEventListener('click', ()=>openEditAttDay(d));
-    card.appendChild(row);
-  });
-  el.innerHTML=''; el.appendChild(card);
+/* ---------------- settings ---------------- */
+function renderAttSettingsForm(){
+  document.getElementById('attSetStartDate').value = attSettings.startDate||'';
+  document.getElementById('attSetReq').value = attSettings.lastRequired;
+  document.getElementById('attSetReqFri').value = attSettings.lastRequiredFri;
+  document.getElementById('attSetCheckIn').value = attSettings.lastCheckIn;
+  document.getElementById('attSetWorkType').value = attSettings.lastWorkType;
 }
-document.getElementById('addAttLeaveBtn').addEventListener('click', ()=>{
-  openEditAttDay(null);
-  document.getElementById('attDayType').value='holiday';
-  document.getElementById('attSessionsField').style.display='none';
-  attSessionsDraft=[];
-  updateAttExpectedHint();
-});
-
-/* ---------------- attendance: edit/add day modal ---------------- */
-let editingAttDayId=null, attSessionsDraft=[];
-function openEditAttDay(existing){
-  editingAttDayId = existing ? existing.id : null;
-  document.getElementById('attDayTitle').textContent = existing ? 'Edit day' : 'Log a day';
-  document.getElementById('attDate').value = existing ? existing.date : todayKey();
-  document.getElementById('attDayType').value = existing ? existing.dayType : 'normal';
-  document.getElementById('attNote').value = existing ? (existing.note||'') : '';
-  document.getElementById('attSessionsField').style.display='block';
-  attSessionsDraft = existing ? JSON.parse(JSON.stringify(existing.sessions)) : [{checkIn:'09:00', checkOut:'17:00', workType:'Online', tasks:[{task:'',assignedBy:''}]}];
-  document.getElementById('attDeleteDayBtn').style.display = existing ? 'inline-flex':'none';
-  populateTextSuggestions('attTaskSuggestions', attDays.flatMap(d=>d.sessions.flatMap(s=>(s.tasks||[]).map(t=>t.task))));
-  renderAttSessionsDraft();
-  updateAttExpectedHint();
-  openModal('editAttDayModal');
-}
-document.getElementById('addAttDayBtn').addEventListener('click', ()=>openEditAttDay(null));
-document.getElementById('attDate').addEventListener('change', updateAttExpectedHint);
-document.getElementById('attDayType').addEventListener('change', updateAttExpectedHint);
-function updateAttExpectedHint(){
-  const date = document.getElementById('attDate').value;
-  const dayType = document.getElementById('attDayType').value;
-  const exp = expectedHoursFor(date, dayType);
-  const ram = isRamadanDate(date);
-  document.getElementById('attExpectedHint').textContent = `Expected: ${exp} hrs${ram?' (Ramadan schedule)':''} — you can still log sessions even if expected is 0; extra hours count as overtime.`;
-}
-
-/* sessions can each hold more than one task */
-function renderAttSessionsDraft(){
-  const el = document.getElementById('attSessionsList'); el.innerHTML='';
-  attSessionsDraft.forEach((s,i)=>{
-    if(!s.tasks || !s.tasks.length) s.tasks=[{task:'',assignedBy:''}];
-    const wrap = document.createElement('div'); wrap.style.cssText='background:var(--surface-2); border-radius:12px; padding:10px; margin-bottom:10px;';
-    const top = document.createElement('div'); top.className='att-session-row'; top.style.marginBottom='6px';
-    top.innerHTML = `
-      <div><label>Check-in</label><input type="time" value="${s.checkIn||''}" data-sf="checkIn" data-si="${i}"></div>
-      <div><label>Check-out</label><input type="time" value="${s.checkOut||''}" data-sf="checkOut" data-si="${i}"></div>
-      <div><label>Type</label><select data-sf="workType" data-si="${i}">
-        <option ${s.workType==='Online'?'selected':''}>Online</option>
-        <option ${s.workType==='Office'?'selected':''}>Office</option>
-        <option ${s.workType==='Field'?'selected':''}>Field</option>
-      </select></div>
-      <div></div><div></div>
-      <span class="rm" data-rms="${i}">✕ session</span>`;
-    wrap.appendChild(top);
-    const tasksBox = document.createElement('div'); tasksBox.id='attTasksBox'+i;
-    s.tasks.forEach((tk,ti)=>{
-      const trow = document.createElement('div'); trow.className='att-session-row'; trow.style.gridTemplateColumns='1.6fr 1.2fr auto'; trow.style.marginBottom='6px';
-      const knownNames = attSettings.assignedByList||[];
-      const extraCurrent = (tk.assignedBy && !knownNames.includes(tk.assignedBy)) ? `<option value="${tk.assignedBy}" selected>${tk.assignedBy} (not in list)</option>` : '';
-      const abOptions = knownNames.map(n=>`<option value="${n}" ${tk.assignedBy===n?'selected':''}>${n}</option>`).join('');
-      trow.innerHTML = `
-        <div><label>Task</label><input type="text" value="${tk.task||''}" data-tf="task" data-si="${i}" data-ti="${ti}" placeholder="What did you work on?" list="attTaskSuggestions"></div>
-        <div><label>Assigned by</label><select data-tf="assignedBy" data-si="${i}" data-ti="${ti}">
-          <option value="">— none —</option>
-          ${extraCurrent}
-          ${abOptions}
-          <option value="__new__">+ Add new name…</option>
-        </select></div>
-        <span class="rm" data-rmt="${i}:${ti}">✕</span>`;
-      tasksBox.appendChild(trow);
-    });
-    wrap.appendChild(tasksBox);
-    const addTaskBtn = document.createElement('button'); addTaskBtn.className='btn small ghost'; addTaskBtn.textContent='+ Add another task to this session'; addTaskBtn.type='button';
-    addTaskBtn.addEventListener('click', ()=>{ s.tasks.push({task:'',assignedBy:''}); renderAttSessionsDraft(); });
-    wrap.appendChild(addTaskBtn);
-    el.appendChild(wrap);
-  });
-  el.querySelectorAll('[data-sf]').forEach(inp=>{
-    inp.addEventListener('input', ()=>{ attSessionsDraft[parseInt(inp.dataset.si)][inp.dataset.sf]=inp.value; updateAttLivePreview(); });
-  });
-  el.querySelectorAll('input[data-tf]').forEach(inp=>{
-    inp.addEventListener('input', ()=>{ attSessionsDraft[parseInt(inp.dataset.si)].tasks[parseInt(inp.dataset.ti)][inp.dataset.tf]=inp.value; });
-  });
-  el.querySelectorAll('select[data-tf="assignedBy"]').forEach(sel=>{
-    sel.addEventListener('change', ()=>{
-      const si=parseInt(sel.dataset.si), ti=parseInt(sel.dataset.ti);
-      if(sel.value==='__new__'){
-        const name = prompt('Add a new name to the Assigned By list:');
-        if(name && name.trim()){
-          addAssignedByName(name);
-          attSessionsDraft[si].tasks[ti].assignedBy = name.trim();
-        } else {
-          attSessionsDraft[si].tasks[ti].assignedBy = '';
-        }
-        renderAttSessionsDraft();
-      } else {
-        attSessionsDraft[si].tasks[ti].assignedBy = sel.value;
-      }
-    });
-  });
-  el.querySelectorAll('[data-rms]').forEach(b=>{
-    b.addEventListener('click', ()=>{ attSessionsDraft.splice(parseInt(b.dataset.rms),1); renderAttSessionsDraft(); updateAttLivePreview(); });
-  });
-  el.querySelectorAll('[data-rmt]').forEach(b=>{
-    b.addEventListener('click', ()=>{
-      const [si,ti] = b.dataset.rmt.split(':').map(Number);
-      if(attSessionsDraft[si].tasks.length>1) attSessionsDraft[si].tasks.splice(ti,1);
-      renderAttSessionsDraft();
-    });
-  });
-  updateAttLivePreview();
-}
-document.getElementById('attAddSessionBtn').addEventListener('click', ()=>{
-  attSessionsDraft.push({checkIn:'09:00', checkOut:'17:00', workType:'Online', tasks:[{task:'',assignedBy:''}]});
-  renderAttSessionsDraft();
-});
-function updateAttLivePreview(){
-  const total = attSessionsDraft.reduce((s,x)=>s+sessionHours(x),0);
-  document.getElementById('attLivePreview').textContent = `Total: ${total.toFixed(2)} hrs`;
-}
-document.getElementById('attSaveDayBtn').addEventListener('click', ()=>{
-  const date = document.getElementById('attDate').value;
-  if(!date){ showToast('Pick a date'); return; }
-  const dayType = document.getElementById('attDayType').value;
-  const note = document.getElementById('attNote').value.trim();
-  const cleanSessions = attSessionsDraft.filter(s=>s.checkIn && s.checkOut).map(s=>({...s, tasks:(s.tasks||[]).filter(t=>t.task||t.assignedBy)}));
-  const payload = { date, dayType, note, sessions: cleanSessions };
-  if(editingAttDayId){ Object.assign(getAttDay(editingAttDayId), payload); }
-  else {
-    const existingSameDate = attDays.find(d=>d.date===date);
-    if(existingSameDate){ Object.assign(existingSameDate, payload); }
-    else attDays.push({ id:'d'+Date.now(), ...payload });
-  }
-  persist(); closeModal('editAttDayModal'); renderAttAll(); showToast('Saved');
-});
-document.getElementById('attDeleteDayBtn').addEventListener('click', ()=>{
-  if(!editingAttDayId) return;
-  attDays = attDays.filter(x=>x.id!==editingAttDayId);
-  persist(); closeModal('editAttDayModal'); renderAttAll(); showToast('Deleted');
-});
-
-/* ---------------- attendance: schedule settings ---------------- */
 document.getElementById('attSaveSettingsBtn').addEventListener('click', ()=>{
-  attSettings.monThu = parseFloat(document.getElementById('attSetMonThu').value)||8;
-  attSettings.fri = parseFloat(document.getElementById('attSetFri').value)||3;
-  attSettings.ramadan = parseFloat(document.getElementById('attSetRamadan').value)||5.5;
   attSettings.startDate = document.getElementById('attSetStartDate').value||'';
-  persist(); renderAttAll(); showToast('Settings saved');
+  attSettings.lastRequired = attNum(document.getElementById('attSetReq').value, 8);
+  attSettings.lastRequiredFri = attNum(document.getElementById('attSetReqFri').value, 8);
+  attSettings.lastCheckIn = document.getElementById('attSetCheckIn').value || '07:30';
+  attSettings.lastWorkType = document.getElementById('attSetWorkType').value;
+  attPersist(); renderAttAll(); showToast('Defaults saved');
 });
-
-/* Ramadan periods — a list, so each year is added independently and never overwrites another */
-function renderRamadanList(){
-  const el = document.getElementById('attRamadanList');
-  const periods = attSettings.ramadanPeriods || [];
-  if(!periods.length){ el.innerHTML='<div class="empty-hint">No Ramadan periods added yet</div>'; return; }
-  el.innerHTML='';
-  periods.forEach((p,i)=>{
-    const row=document.createElement('div'); row.className='list-row'; row.style.cursor='default';
-    row.innerHTML=`<div class="list-icon">🌙</div><div class="ltxt"><div class="ln1">${p.start} → ${p.end}</div></div><div class="lval" data-rmram="${i}" style="color:var(--expense-soft); cursor:pointer;">✕</div>`;
-    el.appendChild(row);
-  });
-  el.querySelectorAll('[data-rmram]').forEach(b=>{
-    b.addEventListener('click', ()=>{
-      attSettings.ramadanPeriods.splice(parseInt(b.dataset.rmram),1);
-      persist(); renderRamadanList();
-    });
-  });
-}
-document.getElementById('attAddRamadanBtn').addEventListener('click', ()=>{
-  const s = document.getElementById('attRamNewStart').value, e = document.getElementById('attRamNewEnd').value;
-  if(!s || !e){ showToast('Pick both a start and end date'); return; }
-  if(!attSettings.ramadanPeriods) attSettings.ramadanPeriods=[];
-  attSettings.ramadanPeriods.push({start:s, end:e});
-  attSettings.ramadanPeriods.sort((a,b)=>a.start.localeCompare(b.start));
-  document.getElementById('attRamNewStart').value=''; document.getElementById('attRamNewEnd').value='';
-  persist(); renderRamadanList(); showToast('Ramadan period added');
-});
-
-/* Assigned By — a managed list, picked from a dropdown when logging tasks instead of retyping */
 function renderAssignedByList(){
   const el = document.getElementById('attAssignedByList');
-  const names = attSettings.assignedByList || [];
-  if(!names.length){ el.innerHTML='<div class="empty-hint">No names added yet</div>'; return; }
-  el.innerHTML='';
-  names.forEach((n,i)=>{
-    const row=document.createElement('div'); row.className='list-row'; row.style.cursor='default';
-    row.innerHTML=`<div class="list-icon">👤</div><div class="ltxt"><div class="ln1">${n}</div></div><div class="lval" data-rmab="${i}" style="color:var(--expense-soft); cursor:pointer;">✕</div>`;
-    el.appendChild(row);
-  });
-  el.querySelectorAll('[data-rmab]').forEach(b=>{
-    b.addEventListener('click', ()=>{
-      attSettings.assignedByList.splice(parseInt(b.dataset.rmab),1);
-      persist(); renderAssignedByList();
-    });
-  });
-}
-function addAssignedByName(name){
-  name = (name||'').trim();
-  if(!name) return false;
-  if(!attSettings.assignedByList) attSettings.assignedByList=[];
-  if(attSettings.assignedByList.includes(name)){ showToast('Already in the list'); return false; }
-  attSettings.assignedByList.push(name);
-  attSettings.assignedByList.sort((a,b)=>a.localeCompare(b));
-  persist();
-  return true;
+  const names = attSettings.assignedByList;
+  if(!names.length){ el.innerHTML='<div class="empty-hint">No names yet</div>'; return; }
+  el.innerHTML = names.map((n,i)=>`<div class="list-row" style="cursor:default;"><div class="list-icon">👤</div><div class="ltxt"><div class="ln1">${attEsc(n)}</div></div><div class="lval" data-rmab="${i}" style="color:var(--expense-soft); cursor:pointer;">✕</div></div>`).join('');
+  el.querySelectorAll('[data-rmab]').forEach(b=>b.addEventListener('click', ()=>{ attSettings.assignedByList.splice(+b.dataset.rmab,1); attPersist(); renderAssignedByList(); }));
 }
 document.getElementById('attAddAssignedByBtn').addEventListener('click', ()=>{
   const inp = document.getElementById('attNewAssignedBy');
-  if(addAssignedByName(inp.value)){ inp.value=''; renderAssignedByList(); showToast('Name added'); }
+  if(addAssignedByName(inp.value)){ inp.value=''; attPersist(); renderAssignedByList(); showToast('Name added'); }
 });
 
 /* ---------------- tabs ---------------- */
@@ -5906,9 +6413,9 @@ function workbookFromState(){
     endDate:r.endDate||'', maxOccurrences:r.maxOccurrences!=null?r.maxOccurrences:'', active:r.active?1:0, generatedCount:r.generatedCount||0,
     skippedDatesJson:JSON.stringify(r.skippedDates||[])}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(recurringRows), 'Recurring');
-  const attRows = attDays.map(d=>({id:d.id, date:d.date, dayType:d.dayType, note:d.note||'', sessionsJson:JSON.stringify(d.sessions)}));
+  const attRows = attDays.map(d=>({id:d.id, date:d.date, dayType:d.dayType, requiredHours:d.requiredHours, note:d.note||'', sessionsJson:JSON.stringify(d.sessions)}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(attRows), 'AttendanceDays');
-  const settingsRows = Object.entries(attSettings).map(([key,value])=>({key, value: (key==='ramadanPeriods'||key==='assignedByList') ? JSON.stringify(value) : value}));
+  const settingsRows = attSettingsToRows().map(([key,value])=>({key, value}));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(settingsRows), 'AttendanceSettings');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kfSponsors), 'KafalatSponsors');
   const kfRows = kfPayments.map(p=>({id:p.id, label:p.label, date:p.date, caseValue:p.caseValue, currency:p.currency, note:p.note||'', splitsJson:JSON.stringify(p.splits||[])}));
@@ -5953,13 +6460,10 @@ function stateFromWorkbook(wb){
     a.monthlyCashbackLimit = (a.monthlyCashbackLimit!==undefined && a.monthlyCashbackLimit!=='') ? (parseFloat(a.monthlyCashbackLimit)||null) : null; });
   tx.forEach(t=>{ t.amount=parseFloat(t.amount)||0; });
   transfers.forEach(t=>{ t.amount=parseFloat(t.amount)||0; t.toAmount=parseFloat(t.toAmount)||t.amount; t.rate=parseFloat(t.rate)||1; });
-  attDays = wb.Sheets['AttendanceDays'] ? XLSX.utils.sheet_to_json(wb.Sheets['AttendanceDays']).map(r=>({id:r.id, date:r.date, dayType:r.dayType, note:r.note||'', sessions: (()=>{ try{ return JSON.parse(r.sessionsJson||'[]'); }catch(e){ return []; } })() })) : [];
-  if(wb.Sheets['AttendanceSettings']){
-    const s = {}; XLSX.utils.sheet_to_json(wb.Sheets['AttendanceSettings']).forEach(r=>{ s[r.key]=r.value; });
-    attSettings = { monThu:parseFloat(s.monThu)||8, fri:parseFloat(s.fri)||3, ramadan:parseFloat(s.ramadan)||5.5, startDate:s.startDate||'',
-      ramadanPeriods: (()=>{ try{ return JSON.parse(s.ramadanPeriods||'[]'); }catch(e){ return []; } })(),
-      assignedByList: (()=>{ try{ return JSON.parse(s.assignedByList||'[]'); }catch(e){ return []; } })() };
-  }
+  { const s = {}; if(wb.Sheets['AttendanceSettings']) XLSX.utils.sheet_to_json(wb.Sheets['AttendanceSettings']).forEach(r=>{ s[r.key]=r.value; });
+    const rawDays = wb.Sheets['AttendanceDays'] ? XLSX.utils.sheet_to_json(wb.Sheets['AttendanceDays']).map(r=>({id:r.id, date:r.date, dayType:r.dayType, requiredHours:r.requiredHours, note:r.note||'', sessions:r.sessionsJson||'[]'})) : [];
+    if(wb.Sheets['AttendanceSettings']) attSettings = normalizeAttSettings(s, rawDays);
+    attDays = normalizeAttDays(rawDays, attSettings); }
   kfSponsors = wb.Sheets['KafalatSponsors'] ? XLSX.utils.sheet_to_json(wb.Sheets['KafalatSponsors']) : [];
   kfPayments = wb.Sheets['KafalatPayments'] ? XLSX.utils.sheet_to_json(wb.Sheets['KafalatPayments']).map(r=>({
     id:r.id, label:r.label, date:r.date, caseValue:parseFloat(r.caseValue)||0, currency:r.currency||'SYP', note:r.note||'',
@@ -6114,7 +6618,7 @@ document.getElementById('jsonFileInput').addEventListener('change', (e)=>{
       if(data.tx) tx=data.tx; if(data.transfers) transfers=data.transfers; if(data.fxRates) fxRates=data.fxRates;
       if(data.recurring) recurring=data.recurring;
       if(data.masariPlan) masariPlan=data.masariPlan; if(data.masariProgress) masariProgress=data.masariProgress;
-      if(data.attDays) attDays=data.attDays; if(data.attSettings) attSettings=data.attSettings;
+      if(data.attSettings) attSettings=normalizeAttSettings(data.attSettings, data.attDays||attDays); if(data.attDays) attDays=normalizeAttDays(data.attDays, attSettings);
       if(data.kfSponsors) kfSponsors=data.kfSponsors; if(data.kfPayments) kfPayments=data.kfPayments;
       if(data.debtPlans) debtPlans=data.debtPlans;
       if(data.discounts) discounts=data.discounts;
@@ -6140,7 +6644,7 @@ const GS_HEADERS = {
   Transfers: ['id','accountId','toAccountId','amount','currency','toAmount','toCurrency','rate','date','note'],
   Rates: ['currency','rate'],
   Recurring: ['id','type','accountId','toAccountId','categoryId','amount','rate','note','startDate','interval','frequency','endMode','endDate','maxOccurrences','active','generatedCount','skippedDatesJson'],
-  AttendanceDays: ['id','date','dayType','note','sessionsJson'],
+  AttendanceDays: ['id','date','dayType','requiredHours','note','sessionsJson'],
   AttendanceSettings: ['key','value'],
   KafalatSponsors: ['id','name'],
   KafalatPayments: ['id','label','date','caseValue','currency','note','splitsJson'],
@@ -6160,8 +6664,8 @@ function gsRowsFromState(){
     Transfers: [GS_HEADERS.Transfers, ...transfers.map(t=>[t.id,t.accountId,t.toAccountId,t.amount,t.currency,t.toAmount,t.toCurrency,t.rate,t.date,t.note||''])],
     Rates: [GS_HEADERS.Rates, ...Object.entries(fxRates).map(([c,r])=>[c,r])],
     Recurring: [GS_HEADERS.Recurring, ...recurring.map(r=>[r.id,r.type,r.accountId||'',r.toAccountId||'',r.categoryId||'',r.amount,r.rate||1,r.note||'',r.startDate,r.interval||1,r.frequency,r.endMode,r.endDate||'',r.maxOccurrences!=null?r.maxOccurrences:'',r.active?1:0,r.generatedCount||0,JSON.stringify(r.skippedDates||[])])],
-    AttendanceDays: [GS_HEADERS.AttendanceDays, ...attDays.map(d=>[d.id,d.date,d.dayType,d.note||'',JSON.stringify(d.sessions)])],
-    AttendanceSettings: [GS_HEADERS.AttendanceSettings, ...Object.entries(attSettings).map(([k,v])=>[k, (k==='ramadanPeriods'||k==='assignedByList') ? JSON.stringify(v) : v])],
+    AttendanceDays: [GS_HEADERS.AttendanceDays, ...attDays.map(d=>[d.id,d.date,d.dayType,d.requiredHours,d.note||'',JSON.stringify(d.sessions)])],
+    AttendanceSettings: [GS_HEADERS.AttendanceSettings, ...attSettingsToRows()],
     KafalatSponsors: [GS_HEADERS.KafalatSponsors, ...kfSponsors.map(s=>[s.id,s.name])],
     KafalatPayments: [GS_HEADERS.KafalatPayments, ...kfPayments.map(p=>[p.id,p.label,p.date,p.caseValue,p.currency,p.note||'',JSON.stringify(p.splits||[])])],
     DebtPlans: [GS_HEADERS.DebtPlans, ...debtPlans.map(p=>[p.id,p.name,p.type||'',p.currency||'AED',p.purchaseDate||'',p.installmentAmount!=null?p.installmentAmount:'',p.note||'',JSON.stringify(p.schedule||[])])],
@@ -6272,11 +6776,10 @@ async function gsPull(silent){
       active: !(r.active==0||r.active===false||r.active==='0'||r.active==='FALSE'), generatedCount:parseInt(r.generatedCount)||0,
       skippedDates: (()=>{ try{ return JSON.parse(r.skippedDatesJson||'[]'); }catch(e){ return []; } })()
     }));
-    const newAttDays = gsObjectsFromRows(adVR.values).map(r=>({ id:r.id, date:r.date, dayType:r.dayType, note:r.note||'', sessions: (()=>{ try{ return JSON.parse(r.sessionsJson||'[]'); }catch(e){ return []; } })() }));
-    let newAttSettings = { monThu:8, fri:3, ramadan:5.5, startDate:'', ramadanPeriods:[], assignedByList:[] };
-    const asRows = gsObjectsFromRows(asVR.values); if(asRows.length){ const s={}; asRows.forEach(r=>{ s[r.key]=r.value; }); newAttSettings = { monThu:parseFloat(s.monThu)||8, fri:parseFloat(s.fri)||3, ramadan:parseFloat(s.ramadan)||5.5, startDate:s.startDate||'',
-      ramadanPeriods: (()=>{ try{ return JSON.parse(s.ramadanPeriods||'[]'); }catch(e){ return []; } })(),
-      assignedByList: (()=>{ try{ return JSON.parse(s.assignedByList||'[]'); }catch(e){ return []; } })() }; }
+    const rawAttDays = gsObjectsFromRows(adVR.values).map(r=>({ id:r.id, date:r.date, dayType:r.dayType, requiredHours:r.requiredHours, note:r.note||'', sessions:r.sessionsJson||'[]' }));
+    const asKV = {}; gsObjectsFromRows(asVR.values).forEach(r=>{ asKV[r.key]=r.value; });
+    const newAttSettings = normalizeAttSettings(asKV, rawAttDays);
+    const newAttDays = normalizeAttDays(rawAttDays, newAttSettings);
     const newKfSponsors = gsObjectsFromRows(ksVR.values);
     const newKfPayments = gsObjectsFromRows(kpVR.values).map(r=>({ id:r.id, label:r.label, date:r.date, caseValue:parseFloat(r.caseValue)||0, currency:r.currency||'SYP', note:r.note||'',
       splits: (()=>{ try{ return JSON.parse(r.splitsJson||'[]'); }catch(e){ return []; } })() }));
