@@ -424,6 +424,8 @@ header{
 .dash-grid{display:flex; flex-direction:column; gap:0;}
 .dash-row-top{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; margin-bottom:16px;}
 .dash-row-top .hero-card{margin-bottom:0;}
+.dash-col{display:flex; flex-direction:column; gap:16px; min-width:0;}
+.dash-col > .panel{margin-bottom:0;}
 .panel{
   background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
   padding:18px 20px 20px; margin-bottom:16px;
@@ -713,6 +715,67 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
 .rate-row input{flex:1; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:8px 11px; color:var(--text); font-size:12.5px; font-family:var(--font-ui); font-variant-numeric:tabular-nums;}
 .rate-row input:focus{outline:none; border-color:var(--brass-soft);}
 .rate-row .rl{font-size:11px; color:var(--text-dim2); width:90px;}
+
+/* ---------- Raseed: KPI tiles + daily spending calendar (same language as Dawami) ---------- */
+.kpi-row{display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:10px; margin-bottom:16px;}
+.kpi{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:13px 15px 12px; min-width:0; position:relative; overflow:hidden;}
+.kpi::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--border);}
+.kpi.pos::before{background:var(--income);} .kpi.neg::before{background:var(--expense);} .kpi.gold::before{background:var(--gold);}
+.kpi .k-l{font-size:11.5px; color:var(--text-dim2);}
+.kpi .k-v{font-size:19px; font-weight:600; margin-top:5px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text);}
+.kpi .k-s{font-size:11px; color:var(--text-dim2); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.kpi.pos .k-v{color:var(--income-soft);} .kpi.neg .k-v{color:var(--expense-soft);}
+.sc-head{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin-bottom:14px;}
+.sc-title{font-weight:600; font-size:14px;}
+.sc-title span{display:block; font-weight:400; font-size:11.5px; color:var(--text-dim2); margin-top:2px;}
+.sc-grid{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px;}
+.sc-dow{font-size:11px; color:var(--text-dim2); text-align:center; padding:2px 0 4px; font-weight:600; letter-spacing:.3px;}
+.sc-cell{
+  position:relative; min-height:78px; border-radius:11px; padding:7px 8px 8px; min-width:0;
+  background:var(--surface-2); border:1px solid var(--border-soft); cursor:pointer;
+  display:flex; flex-direction:column; gap:1px; text-align:left; font-family:var(--font-ui); color:var(--text);
+  transition:border-color .14s var(--ease), transform .12s var(--ease), filter .14s var(--ease);
+}
+.sc-cell:hover{border-color:var(--gold-tint2); filter:brightness(1.08);}
+.sc-cell:active{transform:scale(.98);}
+.sc-cell.blank{background:transparent; border:none; cursor:default;}
+.sc-cell.we{border-style:dashed;}
+.sc-cell.future{opacity:.5;}
+.sc-cell .sc-dn{font-size:12px; font-weight:600; width:23px; height:23px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:-2px 0 1px -3px; color:var(--text-dim);}
+.sc-cell.today .sc-dn{background:var(--gold); color:#fff;}
+.sc-cell .sc-exp{font-size:12.5px; font-weight:600; color:var(--expense-soft); margin-top:auto; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sc-cell.hot .sc-exp{color:var(--text);}
+.sc-cell .sc-inc{font-size:10.5px; font-weight:600; color:var(--income-soft); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.sc-cell .sc-cnt{font-size:10px; color:var(--text-dim2); white-space:nowrap;}
+.sc-legend{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:11px; color:var(--text-dim2); flex-wrap:wrap;}
+.sc-legend .sc-ramp{display:inline-flex; gap:3px;}
+.sc-legend .sc-ramp i{width:14px; height:10px; border-radius:3px; display:inline-block;}
+@media (max-width:700px){
+  .sc-grid{gap:3px;}
+  .sc-cell{min-height:54px; padding:4px 4px 5px; border-radius:8px;}
+  .sc-cell .sc-dn{font-size:10.5px; width:19px; height:19px;}
+  .sc-cell .sc-exp{font-size:10px;}
+  .sc-cell .sc-inc{font-size:9px;}
+  .sc-cell .sc-cnt{display:none;}
+  .kpi-row{grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px;}
+  .kpi .k-v{font-size:16px;}
+  /* rows open their editor on tap; delete lives inside the editor (with undo) */
+  .tx-row .tx-actions, .list-row .tx-actions{display:none;}
+}
+.tx-row.clickable, .list-row.clickable{cursor:pointer;}
+.toast.has-action{pointer-events:auto; display:flex; align-items:center; gap:14px;}
+.toast-undo{background:none; border:none; color:var(--gold-soft); font-weight:700; font-size:13px; cursor:pointer; padding:2px 4px; font-family:var(--font-ui);}
+.transfer-route{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:end;}
+.transfer-route .field{margin-bottom:13px;}
+.transfer-swap{width:38px; height:40px; margin-bottom:13px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--gold-soft); cursor:pointer; font-size:16px;}
+.transfer-swap:hover{border-color:var(--gold-tint2); background:var(--surface-3);}
+.calc-amt-box.transfer{background:var(--gold-tint); border:1px solid var(--gold-tint2);}
+.budget-meta{display:flex; justify-content:space-between; gap:10px; font-size:11.5px; color:var(--text-dim2); margin-top:6px; flex-wrap:wrap;}
+.rec-due{display:inline-block; font-size:10.5px; font-weight:600; border-radius:20px; padding:2px 9px; margin-left:6px;}
+.rec-due.over{background:rgba(196,87,74,.18); color:var(--expense-soft);}
+.rec-due.soon{background:var(--gold-tint); color:var(--gold-soft);}
+.rec-due.later{background:var(--surface-2); color:var(--text-dim);}
+@media (max-width:700px){ .transfer-route{grid-template-columns:1fr;} .transfer-swap{justify-self:center; margin:-4px 0 6px; transform:rotate(90deg);} }
 
 /* ---------- Dawami: calendar, day editor, period editor ---------- */
 .att-cal-head{display:flex; align-items:center; justify-content:space-between; gap:12px 18px; flex-wrap:wrap; margin-bottom:14px;}
@@ -1071,6 +1134,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
   <!-- ===== TAB: overview ===== -->
   <section id="tab-overview">
     <div class="dash-grid">
+      <div class="kpi-row" id="ovKpis"></div>
       <!-- row 1: balance (+ its account breakdown) beside credit cards, each half the screen -->
       <div class="dash-row-top">
         <div class="hero-card">
@@ -1086,7 +1150,8 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
           </div>
           <div id="ovCreditNote" style="display:none; align-items:center; gap:6px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border-soft); font-size:12.5px; color:var(--text-dim);"></div>
         </div>
-        <div class="panel" id="ccPanelWrap" style="display:none; margin-bottom:0;">
+        <div class="dash-col">
+        <div class="panel" id="ccPanelWrap" style="display:none; ">
           <h3>Credit Cards <span id="ccCountBadge" style="text-transform:none; font-weight:500; font-size:11px; color:var(--text-dim2);"></span></h3>
           <div class="hero-sub-row" style="margin-bottom:16px;">
             <div class="hero-sub expense"><div class="hl">Total owed</div><div class="hv" id="ccTotalOwed">0</div></div>
@@ -1098,8 +1163,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
           <h3>Credit Cards</h3>
           <div class="empty-hint">No credit cards yet — add one from Accounts &amp; Categories and switch its type to "Credit card".</div>
         </div>
-      </div>
-      <!-- row 2: full width — cashback & discounts -->
+            <!-- cashback & discounts sit under the cards -->
       <div class="panel" id="cbPanelWrap" style="display:none;">
         <h3>Cashback &amp; Discounts <span id="cbCountBadge" style="text-transform:none; font-weight:500; font-size:11px; color:var(--text-dim2);"></span></h3>
         <div class="hero-sub-row" style="margin-bottom:16px;">
@@ -1112,6 +1176,10 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
         <h3>Cashback &amp; Discounts</h3>
         <div class="empty-hint">No cashback sources or discounts logged yet — head to the Cashback tab to add one.</div>
       </div>
+        </div>
+      </div>
+      <!-- daily spending calendar -->
+      <div class="panel" id="ovCalendarPanel"><div id="ovCalendar"></div></div>
       <!-- row 3: full width -->
       <div class="panel">
         <h3>Spending by Category</h3>
@@ -1135,8 +1203,9 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
         <div class="tab-mini" id="listViewTabs">
           <button class="active" data-v="date">By Date</button>
           <button data-v="category">By Category</button>
+          <button data-v="calendar">Calendar</button>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px;" id="listExpandBtns">
           <button class="btn small ghost" id="expandAllBtn">Expand all</button>
           <button class="btn small ghost" id="collapseAllBtn">Collapse all</button>
         </div>
@@ -1985,6 +2054,11 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
 <div class="modal-overlay" id="entryModal">
   <div class="modal xwide">
     <h3><span id="entryTitle">New expense</span><span class="close-x" onclick="closeModal('entryModal')">✕</span></h3>
+    <div class="att-seg" id="entryTypeSeg" style="margin-bottom:14px;">
+      <button type="button" data-et="expense">− Expense</button>
+      <button type="button" data-et="income">+ Income</button>
+      <button type="button" data-et="transfer">⇄ Transfer</button>
+    </div>
     <div class="calc-amt-box" id="entryAmtBox"><div class="cur" id="entryCur">AED</div><input type="number" id="entryAmtInput" class="amt-input" inputmode="decimal" step="0.01" min="0" placeholder="0" autocomplete="off"></div>
     <div class="field" id="entryLinkedInfo" style="display:none;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--gold-tint);">
@@ -2034,31 +2108,40 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(.2);
       </div>
     </div>
     <datalist id="discountSourceSuggestions"></datalist>
-    <button class="btn solid block" id="entrySaveBtn" style="margin-top:18px;">Save</button>
+    <div class="btn-row" style="margin-top:18px;">
+      <button type="button" class="btn ghost" id="entryDeleteBtn" style="display:none; color:var(--expense-soft);">Delete</button>
+      <button class="btn solid" id="entrySaveBtn" style="flex:1;">Save</button>
+    </div>
   </div>
 </div>
 
 <!-- ===== entry: transfer ===== -->
 <div class="modal-overlay" id="transferModal">
-  <div class="modal">
+  <div class="modal wide" style="max-width:740px;">
     <h3><span id="transferTitle">Transfer between accounts</span><span class="close-x" onclick="closeModal('transferModal')">✕</span></h3>
-    <div class="calc-amt-box income" id="transferAmtBox"><div class="cur" id="transferCur">AED</div><div class="amt" id="transferAmt">0</div></div>
-    <div class="field"><label>From account</label><select id="transferFrom"></select></div>
-    <div style="text-align:center; color:var(--gold-soft); font-size:18px; margin:2px 0;">↓</div>
-    <div class="field"><label>To account</label><select id="transferTo"></select></div>
+    <div class="att-seg" id="transferTypeSeg" style="margin-bottom:14px;">
+      <button type="button" data-et="expense">− Expense</button>
+      <button type="button" data-et="income">+ Income</button>
+      <button type="button" data-et="transfer" class="active">⇄ Transfer</button>
+    </div>
+    <div class="calc-amt-box transfer" id="transferAmtBox"><div class="cur" id="transferCur">AED</div><input type="number" id="transferAmtInput" class="amt-input" inputmode="decimal" step="0.01" min="0" placeholder="0" autocomplete="off"></div>
+    <div class="transfer-route">
+      <div class="field"><label>From account</label><select id="transferFrom"></select></div>
+      <button type="button" class="transfer-swap" id="transferSwapBtn" title="Swap from / to">⇄</button>
+      <div class="field"><label>To account</label><select id="transferTo"></select></div>
+    </div>
     <div class="field" id="transferRateField" style="display:none;">
       <label id="transferRateLabel">Exchange rate</label>
       <input type="number" id="transferRate" step="0.000001" value="1">
       <div class="hint" id="transferRateHint">—</div>
     </div>
-    <div class="field"><label>Date</label><input type="date" id="transferDate"></div>
-    <div class="field"><label>Note (optional)</label><input type="text" id="transferNote" placeholder="Note" list="transferNoteSuggestions"><datalist id="transferNoteSuggestions"></datalist></div>
-    <div class="keypad" id="transferKeypad">
-      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="back">⌫</button><button class="op" data-k="op" data-op="÷">÷</button>
-      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="clear">C</button><button class="op" data-k="op" data-op="×">×</button>
-      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k=".">.</button><button class="op" data-k="op" data-op="−">−</button>
-      <button data-k="00">00</button><button data-k="0">0</button><button class="op" data-k="op" data-op="%">%</button><button class="op" data-k="op" data-op="=">=</button><button class="op" data-k="op" data-op="+">+</button>
-      <div class="save-row"><button id="transferSaveBtn">Save transfer (Enter)</button></div>
+    <div class="field-grid cols-2">
+      <div class="field"><label>Date</label><input type="date" id="transferDate"></div>
+      <div class="field"><label>Note (optional)</label><input type="text" id="transferNote" placeholder="Note" list="transferNoteSuggestions"><datalist id="transferNoteSuggestions"></datalist></div>
+    </div>
+    <div class="btn-row" style="margin-top:6px;">
+      <button type="button" class="btn ghost" id="transferDeleteBtn" style="display:none; color:var(--expense-soft);">Delete</button>
+      <button class="btn solid" id="transferSaveBtn" style="flex:1;">Save transfer</button>
     </div>
   </div>
 </div>
@@ -2408,16 +2491,15 @@ function matchesSearch(t){
   const qNum = q.replace(/,/g,'');
   return note.includes(q) || cat.includes(q) || fromAcc.includes(q) || toAcc.includes(q) || amtStr.includes(qNum) || amtStr2.includes(qNum);
 }
+function txPassesFilters(t){
+  if(selectedAccountIds.size && !selectedAccountIds.has(t.accountId)) return false;
+  if(activeCategoryIds.size && !activeCategoryIds.has(t.categoryId)) return false;
+  if(selectedTagIds.size && !(t.tags||[]).some(tg=>selectedTagIds.has(tg))) return false;
+  return matchesSearch(t);
+}
 function filteredTx(){
   const r=computeRange();
-  return tx.filter(t=>{
-    if(t.date<r.start || t.date>r.end) return false;
-    if(selectedAccountIds.size && !selectedAccountIds.has(t.accountId)) return false;
-    if(activeCategoryIds.size && !activeCategoryIds.has(t.categoryId)) return false;
-    if(selectedTagIds.size && !(t.tags||[]).some(tg=>selectedTagIds.has(tg))) return false;
-    if(!matchesSearch(t)) return false;
-    return true;
-  });
+  return tx.filter(t=>t.date>=r.start && t.date<=r.end && txPassesFilters(t));
 }
 function filteredTransfers(){
   const r=computeRange();
@@ -2450,13 +2532,15 @@ function fmtDateDisplay(dateKey){
   const parts = dateKey.split('-');
   if(parts.length!==3) return dateKey;
   const [y,m,d] = parts;
-  return `${d}/${m}/${y}`;
+  const dt = new Date(+y, +m-1, +d);
+  /* "Mon, 7 Dec" — the year only when it isn't this year */
+  return `${WEEKDAYS[dt.getDay()].slice(0,3)}, ${+d} ${MONTHS[+m-1].slice(0,3)}${+y!==new Date().getFullYear()?' '+y:''}`;
 }
 
 /* ---------------- range/account/category controls ---------------- */
 document.querySelectorAll('.range-chip[data-range]').forEach(chip=>{
   chip.addEventListener('click', ()=>{
-    document.querySelectorAll('.range-chip').forEach(c=>c.classList.remove('active'));
+    document.querySelectorAll('#financeApp .range-chip').forEach(c=>c.classList.remove('active'));
     chip.classList.add('active'); rangeMode=chip.dataset.range; rangeAnchor=new Date();
     document.getElementById('rangeCustomLabel').textContent='';
     renderRangeNav(); renderAll();
@@ -3625,6 +3709,132 @@ const ALL_FIN_TABS = ['overview','list','transfers','recurring','accounts','cash
 /* ---------------- render: overview ---------------- */
 const PALETTE=['#C9A227','#5FB489','#C4574A','#7FAE9C','#E8CE7B','#B5654A','#7A7A80','#D08A73','#8FD3AE','#9CA6C4','#E08A7D','#5A6570'];
 
+/* ---------------- deletes: always undoable, and never leave half a purchase behind ---------------- */
+function deleteWithUndo(msg, mutate){
+  const snap = JSON.stringify({tx, transfers, discounts, recurring});
+  mutate(); persist(); renderAll();
+  showUndoToast(msg, ()=>{ const s=JSON.parse(snap); tx=s.tx; transfers=s.transfers; discounts=s.discounts; recurring=s.recurring; persist(); processRecurringDue(); renderAll(); showToast('Restored'); });
+}
+/* a purchase can be several records: the main expense, its split legs (other accounts), coupons
+   (logged as discounts) and the cashback it earned. Deleting any part deletes the whole purchase.
+   A cashback entry on its own is just that entry. */
+function deleteTxWithUndo(id){
+  const t = tx.find(x=>x.id===id); if(!t) return;
+  let ids, primaryId=null;
+  if(t.relatedTxId && !t.splitLegOf){ ids = new Set([id]); }
+  else {
+    primaryId = t.splitLegOf || id;
+    ids = new Set([primaryId]);
+    tx.forEach(x=>{ if(x.splitLegOf===primaryId || x.relatedTxId===primaryId) ids.add(x.id); });
+  }
+  const linkedDisc = primaryId ? discounts.filter(d=>d.txId===primaryId).length : 0;
+  const extra = ids.size-1 + linkedDisc;
+  deleteWithUndo(extra ? `Deleted, with ${extra} linked record${extra>1?'s':''}` : 'Deleted', ()=>{
+    tx = tx.filter(x=>!ids.has(x.id));
+    if(primaryId) discounts = discounts.filter(d=>d.txId!==primaryId);
+  });
+}
+function deleteTransferWithUndo(id){ deleteWithUndo('Transfer deleted', ()=>{ transfers = transfers.filter(x=>x.id!==id); }); }
+/* two-tap confirm on a button, no dialog */
+function armButton(btn, label, onConfirm){
+  if(btn.dataset.armed){ delete btn.dataset.armed; onConfirm(); return; }
+  btn.dataset.armed='1'; const orig=btn.textContent; btn.textContent=label;
+  setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent=orig; } }, 3000);
+}
+
+function fmtCompact(n){
+  const a=Math.abs(n);
+  if(a>=1000) return (n/1000).toFixed(a>=100000?0:1).replace(/\.0$/,'')+'k';
+  return a>=100 ? String(Math.round(n)) : String(Math.round(n*10)/10);
+}
+/* days of the selected range that have actually happened — for a fair "per day" average */
+function elapsedDaysInRange(r){
+  const today=todayKey();
+  let start=r.start;
+  if(start<'1000'){ const first=tx.reduce((m,t)=>t.date<m?t.date:m, today); start=first; }
+  const end = r.end<today ? r.end : today;
+  if(end<start) return Math.round((new Date(r.end)-new Date(r.start))/86400000)+1;
+  return Math.round((new Date(end+'T00:00:00')-new Date(start+'T00:00:00'))/86400000)+1;
+}
+function renderOverviewKpis(list, income, expense, cur){
+  const el=document.getElementById('ovKpis'); if(!el) return;
+  const net=income-expense;
+  const rate = income>0 ? Math.round(net/income*100) : null;
+  const days = Math.max(1, elapsedDaysInRange(computeRange()));
+  const exps = list.filter(t=>t.type==='expense' && t.currency===cur);
+  const biggest = exps.reduce((m,t)=>(!m||t.amount>m.amount)?t:m, null);
+  const bigCat = biggest ? getCategory(biggest.categoryId) : null;
+  const mk = todayKey().slice(0,7);
+  const onTrack = budgets.filter(b=>monthSpendForCategory(b.categoryId)<=b.monthlyLimit).length;
+  const tile=(cls,l,v,sub)=>`<div class="kpi ${cls}"><div class="k-l">${l}</div><div class="k-v">${v}</div>${sub?`<div class="k-s">${sub}</div>`:''}</div>`;
+  el.innerHTML =
+    tile(net>=0?'pos':'neg', 'Net this period', (net>=0?'+':'−')+fmtMoney(Math.abs(net),cur), `${fmtMoney(income,cur)} in · ${fmtMoney(expense,cur)} out`) +
+    tile(rate===null?'':(rate>=0?'pos':'neg'), 'Savings rate', rate===null?'—':rate+'%', rate===null?'no income in this period':'of income kept') +
+    tile('gold', 'Average spend / day', fmtMoney(expense/days,cur), `over ${days} day${days>1?'s':''}`) +
+    tile('', 'Biggest expense', biggest?fmtMoney(biggest.amount,cur):'—', biggest?`${bigCat?bigCat.icon+' '+bigCat.name:''}${biggest.note?' · '+biggest.note:''}`:'nothing spent yet') +
+    (budgets.length ? tile(onTrack===budgets.length?'pos':'neg', 'Budgets this month', `${onTrack}/${budgets.length}`, onTrack===budgets.length?'all on track':`${budgets.length-onTrack} over the limit`) : tile('', 'Transactions', list.length, 'in this period'));
+}
+
+/* ---------------- daily spending calendar: Overview + Transactions → Calendar ---------------- */
+function renderSpendCalendar(host, opts){
+  opts = opts||{};
+  const a=new Date(rangeAnchor); const y=a.getFullYear(), m=a.getMonth();
+  const start=fmtDate(new Date(y,m,1)), end=fmtDate(new Date(y,m+1,0)), today=todayKey();
+  const singleAcc = selectedAccountIds.size===1 ? getAccount([...selectedAccountIds][0]) : null;
+  const cur = singleAcc ? singleAcc.currency : MAIN_CURRENCY;
+  const byDay={};
+  tx.forEach(t=>{
+    if(t.date<start || t.date>end || !txPassesFilters(t)) return;
+    if(singleAcc ? t.accountId!==singleAcc.id : t.currency!==MAIN_CURRENCY) return;
+    const d = byDay[t.date] = byDay[t.date] || {exp:0, inc:0, n:0};
+    if(t.type==='expense') d.exp+=t.amount; else d.inc+=t.amount; d.n++;
+  });
+  /* scale against the 85th-percentile day so one rent payment doesn't wash every other day out */
+  const exps = Object.values(byDay).map(d=>d.exp).filter(v=>v>0).sort((p,q)=>p-q);
+  const scale = exps.length ? Math.max(1, exps[Math.min(exps.length-1, Math.floor(exps.length*0.85))]) : 1;
+  const spent = exps.reduce((s,v)=>s+v,0), earned = Object.values(byDay).reduce((s,d)=>s+d.inc,0);
+  const spendDays = exps.length;
+  const elapsed = end<today ? new Date(y,m+1,0).getDate() : (start>today ? 0 : new Date().getDate());
+  let peak=null; Object.entries(byDay).forEach(([k,d])=>{ if(d.exp>0 && (!peak || d.exp>peak.exp)) peak={k, exp:d.exp}; });
+  const heat = r => `color-mix(in srgb, var(--expense) ${Math.round(12+r*48)}%, var(--surface-2))`;
+
+  let html = `<div class="sc-head"><div class="sc-title">Daily spending · ${MONTHS[m]} ${y}<span>Tap a day to see its transactions${rangeMode!=='month'?' · follows the month of the date picker above':''}</span></div>
+    <div class="att-cal-stats">
+      <div class="att-stat neg">Spent<b>${fmtMoney(spent,cur)}</b></div>
+      <div class="att-stat pos">Earned<b>${fmtMoney(earned,cur)}</b></div>
+      <div class="att-stat">Avg / day<b>${fmtMoney(elapsed?spent/elapsed:0,cur)}</b></div>
+      <div class="att-stat">No-spend days<b>${Math.max(0, elapsed-spendDays)}</b></div>
+      ${peak?`<div class="att-stat">Biggest day<b>${fmtCompact(peak.exp)} · ${+peak.k.slice(8)} ${MONTHS[m].slice(0,3)}</b></div>`:''}
+    </div></div><div class="sc-grid">`;
+  html += ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="sc-dow">${d}</div>`).join('');
+  const lead=(new Date(y,m,1).getDay()+6)%7, daysIn=new Date(y,m+1,0).getDate();
+  for(let i=0;i<lead;i++) html+='<div class="sc-cell blank"></div>';
+  for(let d=1; d<=daysIn; d++){
+    const dk=fmtDate(new Date(y,m,d)), info=byDay[dk], wd=new Date(y,m,d).getDay();
+    const cls=['sc-cell']; if(wd===0||wd===6) cls.push('we'); if(dk===today) cls.push('today'); if(dk>today) cls.push('future');
+    let style='', body='';
+    if(info){
+      if(info.exp>0){ const r=Math.min(1, info.exp/scale); style=`background:${heat(r)}; border-color:${heat(Math.min(1,r+.2))};`; if(r>.6) cls.push('hot'); body+=`<span class="sc-exp">−${fmtCompact(info.exp)}</span>`; }
+      if(info.inc>0) body+=`<span class="sc-inc" ${info.exp>0?'':'style="margin-top:auto;"'}>+${fmtCompact(info.inc)}</span>`;
+      if(!opts.compact) body+=`<span class="sc-cnt">${info.n} item${info.n>1?'s':''}</span>`;
+    }
+    html+=`<button type="button" class="${cls.join(' ')}" style="${style}" data-scday="${dk}" title="${fmtDateDisplay(dk)}${info?` · spent ${fmtMoney(info.exp,cur)}${info.inc?' · earned '+fmtMoney(info.inc,cur):''}`:''}"><span class="sc-dn">${d}</span>${body}</button>`;
+  }
+  const filled=lead+daysIn; for(let i=(filled%7?7-filled%7:0); i>0; i--) html+='<div class="sc-cell blank"></div>';
+  html += `</div><div class="sc-legend">Less <span class="sc-ramp">${[0,.33,.66,1].map(r=>`<i style="background:${heat(r)};"></i>`).join('')}</span> More spending · amounts in ${cur}, other currencies left out</div>`;
+  host.innerHTML = html;
+  host.querySelectorAll('[data-scday]').forEach(c=>c.addEventListener('click', ()=>showDayInList(c.dataset.scday)));
+}
+function showDayInList(dk){
+  rangeMode='day'; rangeAnchor=new Date(dk+'T00:00:00');
+  document.querySelectorAll('#financeApp .range-chip').forEach(c=>c.classList.toggle('active', c.dataset.range==='day'));
+  document.getElementById('rangeCustomLabel').textContent='';
+  listViewMode='date';
+  document.querySelectorAll('#listViewTabs button').forEach(b=>b.classList.toggle('active', b.dataset.v==='date'));
+  renderRangeNav(); goToTab('list'); renderAll();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
 function renderOverview(){
   const list=filteredTx();
   const singleAcc = selectedAccountIds.size===1 ? getAccount([...selectedAccountIds][0]) : null;
@@ -3644,6 +3854,8 @@ function renderOverview(){
   document.getElementById('ovBalance').innerHTML = `<span class="cur">${cur}</span>${fmtNum(bal)}`;
   document.getElementById('ovIncome').textContent = fmtMoney(income,cur);
   document.getElementById('ovExpense').textContent = fmtMoney(expense,cur);
+  renderOverviewKpis(list, income, expense, cur);
+  renderSpendCalendar(document.getElementById('ovCalendar'), {compact:true});
 
   const catSums={};
   list.filter(t=>t.type==='expense' && (selectedAccountIds.size || t.currency===MAIN_CURRENCY)).forEach(t=>{ catSums[t.categoryId]=(catSums[t.categoryId]||0)+t.amount; });
@@ -3697,7 +3909,11 @@ function renderOverview(){
   const rel=document.getElementById('ovRecent');
   rel.innerHTML = recent.length ? '' : '<div class="empty-hint">No activity yet</div>';
   recent.forEach(t=>{
-    const row=document.createElement('div'); row.className='list-row'; row.style.cursor='default';
+    const row=document.createElement('div'); row.className='list-row clickable';
+    row.addEventListener('click', ()=>{
+      if(t._kind==='transfer'){ const x=transfers.find(z=>z.id===t.id); if(x) openTransferEntry(x); }
+      else { const x=tx.find(z=>z.id===t.id); if(x) openEntry(x.type, x); }
+    });
     if(t._kind==='transfer'){
       const from=getAccount(t.accountId), to=getAccount(t.toAccountId);
       row.innerHTML=`<div class="list-icon">⇄</div><div class="ltxt"><div class="ln1">${from?from.name:'—'} → ${to?to.name:'—'}</div><div class="ln2">${fmtDateDisplay(t.date)}${t.note?' · '+t.note:''}</div></div><div class="lval tx-amt transfer">${fmtNum(t.amount)} ${t.currency}</div>
@@ -3718,8 +3934,7 @@ function renderOverview(){
     if(b.dataset.ovkind==='transfer'){ const t=transfers.find(x=>x.id===b.dataset.ovdup); if(t) openTransferEntry(t, true); }
     else { const t=tx.find(x=>x.id===b.dataset.ovdup); if(t) openEntry(t.type, t, true); } }); });
   rel.querySelectorAll('[data-ovdel]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation();
-    if(b.dataset.ovkind==='transfer'){ transfers=transfers.filter(x=>x.id!==b.dataset.ovdel); } else { tx=tx.filter(x=>x.id!==b.dataset.ovdel); }
-    persist(); renderAll(); }); });
+    if(b.dataset.ovkind==='transfer') deleteTransferWithUndo(b.dataset.ovdel); else deleteTxWithUndo(b.dataset.ovdel); }); });
 }
 
 /* ---------------- overview: credit cards (owed + available, combined & itemized) ---------------- */
@@ -3994,7 +4209,8 @@ function renderGroupedTx(list, groupBy){
     items.forEach(t=>{
       const lbl = groupBy==='date' ? txLabel(t) : {icon:'📅', name:fmtDateDisplay(t.date)};
       const acc=getAccount(t.accountId);
-      const row=document.createElement('div'); row.className='tx-row';
+      const row=document.createElement('div'); row.className='tx-row clickable';
+      row.addEventListener('click', ()=>openEntry(t.type, t));
       const cls=t.type==='income'?'income':'expense';
       const sign=t.type==='income'?'+':'-';
       const links = txLinkInfos(t);
@@ -4009,7 +4225,7 @@ function renderGroupedTx(list, groupBy){
     });
     el.appendChild(body);
   });
-  el.querySelectorAll('[data-del]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); tx=tx.filter(x=>x.id!==b.dataset.del); persist(); renderAll(); }); });
+  el.querySelectorAll('[data-del]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); deleteTxWithUndo(b.dataset.del); }); });
   el.querySelectorAll('[data-edit]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); const t=tx.find(x=>x.id===b.dataset.edit); if(t) openEntry(t.type, t); }); });
   el.querySelectorAll('[data-dup]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); const t=tx.find(x=>x.id===b.dataset.dup); if(t) openEntry(t.type, t, true); }); });
   el.querySelectorAll('[data-linkjump]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); const t=tx.find(x=>x.id===b.dataset.linkjump); if(t) openEntry(t.type, t); }); });
@@ -4039,7 +4255,11 @@ function txLinkInfos(t){
   }
   return out;
 }
-function renderList(){ renderGroupedTx([...filteredTx()], listViewMode); }
+function renderList(){
+  const btns=document.getElementById('listExpandBtns'); if(btns) btns.style.display = listViewMode==='calendar' ? 'none' : 'flex';
+  if(listViewMode==='calendar'){ const el=document.getElementById('listView'); el.innerHTML='<div class="panel"><div id="listCalendar"></div></div>'; renderSpendCalendar(document.getElementById('listCalendar')); return; }
+  renderGroupedTx([...filteredTx()], listViewMode);
+}
 
 /* ---------------- render: transfers tab ---------------- */
 function renderTransfers(){
@@ -4058,19 +4278,21 @@ function renderTransfers(){
     groups[dateKey].sort((a,b)=>b.amount-a.amount).forEach(t=>{
       const from=getAccount(t.accountId), to=getAccount(t.toAccountId);
       const crossCur = t.currency !== (t.toCurrency||t.currency);
-      const row=document.createElement('div'); row.className='tx-row';
+      const row=document.createElement('div'); row.className='tx-row clickable';
+      row.addEventListener('click', ()=>openTransferEntry(t));
+      const sub=[t.note, crossCur?`rate ${t.rate}`:''].filter(Boolean).join(' · ');
       row.innerHTML = `<div class="tx-icon">⇄</div>
         <div class="tx-info"><div class="tn">${from?from.icon+' '+from.name:'—'} → ${to?to.icon+' '+to.name:'—'}</div>
-        <div class="ts">${t.note?t.note+' · ':''}${crossCur?`rate ${t.rate}` : ''}</div></div>
+        <div class="ts">${sub||'&nbsp;'}</div></div>
         <div class="tx-amt transfer">${fmtNum(t.amount)} ${t.currency}${crossCur?` → ${fmtNum(t.toAmount)} ${t.toCurrency}`:''}</div>
         <div class="tx-actions"><span data-edit="${t.id}" title="Edit">✎</span><span data-dup="${t.id}" title="Duplicate">⧉</span><span data-del="${t.id}" title="Delete">✕</span></div>`;
       body.appendChild(row);
     });
     el.appendChild(body);
   });
-  el.querySelectorAll('[data-del]').forEach(b=>{ b.addEventListener('click', ()=>{ transfers=transfers.filter(x=>x.id!==b.dataset.del); persist(); renderAll(); }); });
-  el.querySelectorAll('[data-edit]').forEach(b=>{ b.addEventListener('click', ()=>{ const t=transfers.find(x=>x.id===b.dataset.edit); if(t) openTransferEntry(t); }); });
-  el.querySelectorAll('[data-dup]').forEach(b=>{ b.addEventListener('click', ()=>{ const t=transfers.find(x=>x.id===b.dataset.dup); if(t) openTransferEntry(t, true); }); });
+  el.querySelectorAll('[data-del]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); deleteTransferWithUndo(b.dataset.del); }); });
+  el.querySelectorAll('[data-edit]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); const t=transfers.find(x=>x.id===b.dataset.edit); if(t) openTransferEntry(t); }); });
+  el.querySelectorAll('[data-dup]').forEach(b=>{ b.addEventListener('click', (e)=>{ e.stopPropagation(); const t=transfers.find(x=>x.id===b.dataset.dup); if(t) openTransferEntry(t, true); }); });
 }
 document.getElementById('addTransferBtn').addEventListener('click', ()=>openTransferEntry(null));
 
@@ -4114,8 +4336,8 @@ function renderInsightsTab(){
   const prevStart = new Date(prevEnd); prevStart.setDate(prevStart.getDate()-spanDays+1);
   const prevStartKey = fmtDate(prevStart), prevEndKey = fmtDate(prevEnd);
   const curByCat = {}, prevByCat = {};
-  tx.filter(t=>t.type==='expense' && t.date>=r.start && t.date<=r.end).forEach(t=>{ curByCat[t.categoryId]=(curByCat[t.categoryId]||0)+t.amount; });
-  tx.filter(t=>t.type==='expense' && t.date>=prevStartKey && t.date<=prevEndKey).forEach(t=>{ prevByCat[t.categoryId]=(prevByCat[t.categoryId]||0)+t.amount; });
+  tx.filter(t=>t.type==='expense' && t.currency===MAIN_CURRENCY && t.date>=r.start && t.date<=r.end).forEach(t=>{ curByCat[t.categoryId]=(curByCat[t.categoryId]||0)+t.amount; });
+  tx.filter(t=>t.type==='expense' && t.currency===MAIN_CURRENCY && t.date>=prevStartKey && t.date<=prevEndKey).forEach(t=>{ prevByCat[t.categoryId]=(prevByCat[t.categoryId]||0)+t.amount; });
   const allCatIds = new Set([...Object.keys(curByCat), ...Object.keys(prevByCat)]);
   const rows = [...allCatIds].map(cid=>{
     const cur=curByCat[cid]||0, prev=prevByCat[cid]||0;
@@ -4153,7 +4375,7 @@ function renderGoalsTab(){ renderBudgetsList(); renderGoalsList(); renderTagsMgm
 /* ---- monthly budgets: standalone list, independent of category edit ---- */
 function monthSpendForCategory(categoryId){
   const mk = todayKey().slice(0,7);
-  return tx.filter(t=>t.type==='expense' && t.categoryId===categoryId && t.date.slice(0,7)===mk).reduce((s,t)=>s+t.amount,0);
+  return tx.filter(t=>t.type==='expense' && t.categoryId===categoryId && t.date.slice(0,7)===mk && t.currency===MAIN_CURRENCY).reduce((s,t)=>s+t.amount,0);
 }
 function renderBudgetsList(){
   const el = document.getElementById('budgetsList'); el.innerHTML='';
@@ -4163,12 +4385,18 @@ function renderBudgetsList(){
     const spent = monthSpendForCategory(b.categoryId);
     const pct = b.monthlyLimit>0 ? Math.min(100, Math.round(spent/b.monthlyLimit*100)) : 0;
     const over = b.monthlyLimit>0 && spent>b.monthlyLimit;
+    const warn = !over && pct>=85;
+    const now=new Date(), dim=new Date(now.getFullYear(), now.getMonth()+1, 0).getDate(), daysLeft=dim-now.getDate()+1;
+    const left=b.monthlyLimit-spent;
+    const color = over ? 'var(--expense)' : warn ? 'var(--brass)' : 'var(--income)';
     const row = document.createElement('div'); row.className='card'; row.style.marginBottom='10px'; row.style.padding='12px 14px'; row.style.cursor='pointer';
-    row.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-        <div style="font-size:13px;">${cat?cat.icon+' '+cat.name:'Unknown category'}</div>
-        <div style="font-size:12.5px; color:${over?'var(--expense-soft)':'var(--text-dim)'};">${fmtMoney(spent,MAIN_CURRENCY)} / ${fmtMoney(b.monthlyLimit,MAIN_CURRENCY)}</div>
+    row.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:10px;">
+        <div style="font-size:13px; font-weight:600;">${cat?cat.icon+' '+cat.name:'Unknown category'}</div>
+        <div style="font-size:12.5px; color:${over?'var(--expense-soft)':'var(--text-dim)'}; font-variant-numeric:tabular-nums;">${fmtMoney(spent,MAIN_CURRENCY)} / ${fmtMoney(b.monthlyLimit,MAIN_CURRENCY)}</div>
       </div>
-      <div class="acct-bar-track"><div class="acct-bar-fill" style="width:${pct}%; background:${over?'var(--expense)':'var(--gold)'};"></div></div>`;
+      <div class="acct-bar-track"><div class="acct-bar-fill" style="width:${Math.max(pct,2)}%; background:${color};"></div></div>
+      <div class="budget-meta"><span style="color:${over?'var(--expense-soft)':warn?'var(--brass-soft)':'var(--income-soft)'}; font-weight:600;">${over?`Over by ${fmtMoney(-left,MAIN_CURRENCY)}`:`${fmtMoney(left,MAIN_CURRENCY)} left`}</span>
+        <span>${over?`${daysLeft} day${daysLeft>1?'s':''} left this month`:`≈ ${fmtMoney(left/daysLeft,MAIN_CURRENCY)} / day for ${daysLeft} day${daysLeft>1?'s':''}`}</span></div>`;
     row.addEventListener('click', ()=>openBudget(b.id));
     el.appendChild(row);
   });
@@ -4533,6 +4761,9 @@ function openEntry(mode, existingTx, isDuplicate){
   populateEntryCategorySelect();
   if(existingTx) document.getElementById('entryCategorySelect').value = existingTx.categoryId;
   document.getElementById('entrySaveBtn').textContent = editingTxId ? 'Update' : 'Save';
+  document.getElementById('entryTypeSeg').style.display = editingTxId ? 'none' : 'flex';
+  document.querySelectorAll('#entryTypeSeg button').forEach(b=>b.classList.toggle('active', b.dataset.et===mode));
+  const delBtn = document.getElementById('entryDeleteBtn'); delBtn.style.display = editingTxId ? 'inline-flex' : 'none'; delete delBtn.dataset.armed; delBtn.textContent='Delete';
   /* when editing, reload whatever discounts/cashback are already linked to this transaction, so editing
      an expense also reaches the records tied to it — not just lets you add new ones. Discounts that
      came from a split-payment coupon row are excluded here — they're reloaded into entrySplitDraft below. */
@@ -4842,6 +5073,33 @@ function handleKey(scope, k, opSym){
   if(scope==='transfer') updateTransferPreview();
 }
 document.getElementById('entrySaveBtn').addEventListener('click', saveEntry);
+/* switch a NEW entry between expense / income / transfer without losing the amount or note */
+function switchEntryMode(mode){
+  if(mode===entryMode) return;
+  if(mode==='transfer'){
+    const amt=document.getElementById('entryAmtInput').value, note=document.getElementById('entryNote').value, date=document.getElementById('entryDate').value;
+    closeModal('entryModal'); openTransferEntry(null);
+    document.getElementById('transferAmtInput').value=amt; transferAmountStr=amt||'0';
+    document.getElementById('transferNote').value=note; if(date) document.getElementById('transferDate').value=date;
+    updateTransferPreview(); return;
+  }
+  entryMode = mode;
+  document.getElementById('entryTitle').textContent = mode==='expense' ? 'New expense' : 'New income';
+  document.getElementById('entryAmtBox').className = 'calc-amt-box '+mode;
+  populateEntryCategorySelect();
+  document.getElementById('entryBenefitSection').style.display = mode==='expense' ? 'block' : 'none';
+  document.getElementById('entrySplitField').style.display = mode==='expense' ? 'block' : 'none';
+  if(mode!=='expense'){ entrySplitDraft=[]; renderEntrySplitRows(); updateEntrySplitHint(); }
+  document.querySelectorAll('#entryTypeSeg button').forEach(b=>b.classList.toggle('active', b.dataset.et===mode));
+  document.getElementById('entryAmtInput').focus();
+}
+document.getElementById('entryTypeSeg').addEventListener('click', (e)=>{ const b=e.target.closest('button'); if(b) switchEntryMode(b.dataset.et); });
+document.getElementById('entryDeleteBtn').addEventListener('click', (e)=>{
+  const id=editingTxId; if(!id) return;
+  const t=tx.find(x=>x.id===id);
+  const linked = t ? tx.filter(x=>x.id!==id && (x.splitLegOf===(t.splitLegOf||id) || x.relatedTxId===id || x.id===t.splitLegOf)).length : 0;
+  armButton(e.currentTarget, linked ? `Delete whole purchase (${linked+1} parts)?` : 'Tap again to delete', ()=>{ closeModal('entryModal'); deleteTxWithUndo(id); });
+});
 function saveEntry(){
   const totalAmount=parseFloat(document.getElementById('entryAmtInput').value)||0;
   if(totalAmount<=0){ showToast('Enter an amount greater than zero'); return; }
@@ -4922,9 +5180,10 @@ function openTransferEntry(existing, isDuplicate){
   if(accounts.length<2){ showToast('You need at least two accounts to make a transfer'); goToTab('accounts'); return; }
   editingTransferId = (existing && !isDuplicate) ? existing.id : null;
   transferAmountStr = existing ? String(existing.amount) : '0';
-  resetCalc('transfer');
-  document.getElementById('transferTitle').textContent = isDuplicate ? 'Duplicate transfer' : (existing ? 'Edit transfer' : 'Transfer between accounts');
-  updateAmtDisplay('transfer');
+  document.getElementById('transferAmtInput').value = existing ? existing.amount : '';
+  document.getElementById('transferTitle').textContent = isDuplicate ? 'Duplicate transfer' : (existing ? 'Edit transfer' : 'New transfer');
+  document.getElementById('transferTypeSeg').style.display = editingTransferId ? 'none' : 'flex';
+  const tDel = document.getElementById('transferDeleteBtn'); tDel.style.display = editingTransferId ? 'inline-flex' : 'none'; delete tDel.dataset.armed; tDel.textContent='Delete';
   document.getElementById('transferNote').value = existing ? (existing.note||'') : '';
   populateTextSuggestions('transferNoteSuggestions', transfers.map(t=>t.note));
   document.getElementById('transferDate').value = existing ? existing.date : todayKey();
@@ -4932,9 +5191,27 @@ function openTransferEntry(existing, isDuplicate){
   if(existing){ document.getElementById('transferFrom').value=existing.accountId; document.getElementById('transferTo').value=existing.toAccountId; document.getElementById('transferRate').value=existing.rate||1; }
   else { document.getElementById('transferTo').selectedIndex=1; document.getElementById('transferRate').value=1; }
   updateTransferCurrency();
-  document.getElementById('transferSaveBtn').textContent = editingTransferId ? 'Update transfer (Enter)' : 'Save transfer (Enter)';
+  document.getElementById('transferSaveBtn').textContent = editingTransferId ? 'Update transfer' : 'Save transfer';
   openModal('transferModal');
+  setTimeout(()=>{ const i=document.getElementById('transferAmtInput'); i.focus(); i.select(); }, 50);
 }
+document.getElementById('transferAmtInput').addEventListener('input', (e)=>{ transferAmountStr = e.target.value || '0'; updateTransferPreview(); });
+document.getElementById('transferAmtInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); saveTransfer(); } });
+document.getElementById('transferSwapBtn').addEventListener('click', ()=>{
+  const f=document.getElementById('transferFrom'), t=document.getElementById('transferTo'); const v=f.value; f.value=t.value; t.value=v; updateTransferCurrency();
+});
+document.getElementById('transferDeleteBtn').addEventListener('click', (e)=>{
+  const id=editingTransferId; if(!id) return;
+  armButton(e.currentTarget, 'Tap again to delete', ()=>{ closeModal('transferModal'); deleteTransferWithUndo(id); });
+});
+document.getElementById('transferTypeSeg').addEventListener('click', (e)=>{
+  const b=e.target.closest('button'); if(!b || b.dataset.et==='transfer') return;
+  const amt=document.getElementById('transferAmtInput').value, note=document.getElementById('transferNote').value, date=document.getElementById('transferDate').value;
+  closeModal('transferModal'); openEntry(b.dataset.et, null);
+  document.getElementById('entryAmtInput').value=amt; entryAmountStr=amt||'0';
+  document.getElementById('entryNote').value=note; if(date) document.getElementById('entryDate').value=date;
+  refreshBenefitPreviews(); updateEntrySplitHint();
+});
 function updateTransferCurrency(){
   const fromAcc=getAccount(document.getElementById('transferFrom').value);
   document.getElementById('transferCur').textContent=fromAcc?fromAcc.currency:'AED';
@@ -4969,11 +5246,9 @@ document.getElementById('transferFrom').addEventListener('change', updateTransfe
 document.getElementById('transferTo').addEventListener('change', updateTransferCurrency);
 document.getElementById('transferRate').addEventListener('input', updateTransferPreview);
 document.getElementById('fabTransfer').addEventListener('click', ()=>openTransferEntry(null));
-document.getElementById('transferKeypad').addEventListener('click',(e)=>{ const b=e.target.closest('button'); if(!b) return; handleKey('transfer', b.dataset.k, b.dataset.op); });
 document.getElementById('transferSaveBtn').addEventListener('click', saveTransfer);
 function saveTransfer(){
-  resolveCalc('transfer');
-  const amount=parseFloat(transferAmountStr)||0;
+  const amount=parseFloat(document.getElementById('transferAmtInput').value)||0;
   if(amount<=0){ showToast('Enter an amount greater than zero'); return; }
   const from=document.getElementById('transferFrom').value, to=document.getElementById('transferTo').value;
   if(from===to){ showToast('Choose two different accounts'); return; }
@@ -5266,8 +5541,8 @@ document.getElementById('recDeleteBtn').addEventListener('click', ()=>{
 
 function recurringSubtitle(r){
   const iv=r.interval||1;
-  let s = `Every ${iv>1?iv+' ':''}${RECURRING_FREQ_LABEL[r.frequency]}${iv>1?'s':''} · started ${r.startDate}`;
-  if(r.endMode==='date' && r.endDate) s += ` · ends ${r.endDate}`;
+  let s = `Every ${iv>1?iv+' ':''}${RECURRING_FREQ_LABEL[r.frequency]}${iv>1?'s':''} · since ${fmtDateDisplay(r.startDate)}`;
+  if(r.endMode==='date' && r.endDate) s += ` · until ${fmtDateDisplay(r.endDate)}`;
   else if(r.endMode==='count') s += ` · ${firstUnresolvedOccIndex(r)}/${r.maxOccurrences} done`;
   return s;
 }
@@ -5296,12 +5571,19 @@ function renderRecurringList(){
       amtCls = r.type==='income'?'income':'expense'; sign = r.type==='income'?'+':'-';
     }
     const acc = getAccount(r.accountId);
+    const dueN = dueRecurringQueue.filter(q=>q.ruleId===r.id).length;
+    let status;
+    if(!r.active) status = '<span class="badge off" style="margin-left:6px;">Paused</span>';
+    else if(dueN) status = `<span class="rec-due over">${dueN} due · since ${fmtDateDisplay(next)}</span>`;
+    else if(next){ const days=Math.round((new Date(next+'T00:00:00')-new Date(todayKey()+'T00:00:00'))/86400000);
+      status = `<span class="rec-due ${days<=7?'soon':'later'}">${days===0?'due today':days===1?'tomorrow':'in '+days+' days'} · ${fmtDateDisplay(next)}</span>`; }
+    else status = '<span class="badge off" style="margin-left:6px;">Finished</span>';
     card.innerHTML = `
-      <div class="tx-row" style="cursor:pointer;">
+      <div class="tx-row clickable" data-ropen="${r.id}">
         <div class="tx-icon">${iconHtml}</div>
         <div class="tx-info">
-          <div class="tn">${titleHtml} ${r.active?'':'<span class="badge off" style="margin-left:6px;">Paused</span>'}</div>
-          <div class="ts">${recurringSubtitle(r)}${r.note?' · '+r.note:''} · ${acc?acc.name:''}${next?' · next due '+next:' · finished'}</div>
+          <div class="tn">${r.note||titleHtml} ${status}</div>
+          <div class="ts">${r.note?titleHtml+' · ':''}${recurringSubtitle(r)} · ${acc?acc.name:''}</div>
         </div>
         <div class="tx-amt ${amtCls}">${sign}${fmtMoney(r.amount, acc?acc.currency:'')}</div>
         <div class="tx-actions" style="opacity:1;"><span data-redit="${r.id}" title="Edit">✎</span><span data-rdup="${r.id}" title="Duplicate">⧉</span><span data-rdel="${r.id}" title="Delete">✕</span></div>
@@ -5309,6 +5591,7 @@ function renderRecurringList(){
     el.appendChild(card);
   });
   el.querySelectorAll('[data-redit]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); openRecurringEditor(b.dataset.redit); }));
+  el.querySelectorAll('[data-ropen]').forEach(rw=>rw.addEventListener('click', ()=>openRecurringEditor(rw.dataset.ropen)));
   el.querySelectorAll('[data-rdup]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation();
     const r=getRecurring(b.dataset.rdup); if(!r) return;
     const copy={...r, id:undefined}; delete copy.id;
@@ -5316,7 +5599,7 @@ function renderRecurringList(){
     persist(); renderAll(); showToast('Duplicated — edit and save the new rule');
   }));
   el.querySelectorAll('[data-rdel]').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation();
-    recurring = recurring.filter(x=>x.id!==b.dataset.rdel); persist(); renderAll();
+    const id=b.dataset.rdel; deleteWithUndo('Recurring rule deleted — past entries it created are kept', ()=>{ recurring = recurring.filter(x=>x.id!==id); }); processRecurringDue();
   }));
 }
 
@@ -5326,17 +5609,8 @@ document.addEventListener('keydown', (e)=>{
   const transferOpen = document.getElementById('transferModal').classList.contains('open');
   if(!entryOpen && !transferOpen) return;
   if(document.activeElement && ['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
-  const scope = entryOpen ? 'entry' : 'transfer';
-  if(/^[0-9]$/.test(e.key)) handleKey(scope, e.key);
-  else if(e.key==='.') handleKey(scope, '.');
-  else if(e.key==='Backspace') handleKey(scope, 'back');
-  else if(e.key==='+') handleKey(scope, 'op', '+');
-  else if(e.key==='-') handleKey(scope, 'op', '−');
-  else if(e.key==='*') handleKey(scope, 'op', '×');
-  else if(e.key==='/'){ e.preventDefault(); handleKey(scope, 'op', '÷'); }
-  else if(e.key==='%') handleKey(scope, 'op', '%');
-  else if(e.key==='=') handleKey(scope, 'op', '=');
-  else if(e.key==='Escape') closeModal(entryOpen?'entryModal':'transferModal');
+  if(/^[0-9.]$/.test(e.key) && !e.ctrlKey && !e.metaKey){ document.getElementById(entryOpen?'entryAmtInput':'transferAmtInput').focus(); return; }
+  if(e.key==='Escape') closeModal(entryOpen?'entryModal':'transferModal');
   else if(e.key==='Enter'){
     /* when focus has landed on the Save/Update button itself (e.g. after tabbing through the
        form), pressing Enter already triggers that button's own native click — calling
@@ -6854,7 +7128,14 @@ document.getElementById('gsPushBtn').addEventListener('click', ()=>gsPush(true))
 
 /* ---------------- toast ---------------- */
 let toastTimer;
-function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
+function showToast(msg){ const t=document.getElementById('toast'); t.classList.remove('has-action'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
+function showUndoToast(msg, onUndo){
+  const t=document.getElementById('toast');
+  t.innerHTML=''; const span=document.createElement('span'); span.textContent=msg; t.appendChild(span);
+  const b=document.createElement('button'); b.type='button'; b.className='toast-undo'; b.textContent='Undo'; t.appendChild(b);
+  b.addEventListener('click', ()=>{ clearTimeout(toastTimer); t.classList.remove('show','has-action'); onUndo(); });
+  t.classList.add('show','has-action'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show','has-action'),6500);
+}
 
 /* ---------------- render all ---------------- */
 function renderAll(){
